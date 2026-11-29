@@ -3,8 +3,7 @@ import { useApp } from '../../contexte.js';
 import { uuid } from '../../data/uuid.js';
 import { demanderStockageDurable } from '../../data/local.js';
 import { cleJour } from '../../core/temps.js';
-import { Arche } from '../illustrations/arche.js';
-import { Vagues } from '../illustrations/decor.js';
+import { ArcheSurLEau } from '../illustrations/scene.js';
 import { Animal, ANIMAUX, NOMS_ANIMAUX } from '../illustrations/animaux.js';
 import { Pastilles } from '../composants/pastilles.js';
 import { lireSauvegarde, fusionner, ErreurSauvegarde } from '../../core/sauvegarde.js';
@@ -28,7 +27,7 @@ function ChoixTelephone({ parents }) {
     location.hash = '#/';
   };
   return html`<main class="page pile-large" style="padding-top:24px">
-    <div style="text-align:center" class="pile"><div class="tangue" style="width:200px;margin:0 auto"><${Arche} taille=${200} /></div><${Vagues} />
+    <div style="text-align:center" class="pile"><${ArcheSurLEau} taille=${200} />
       <h1>Sauvegarde récupérée</h1><p class="doux">Il ne reste qu'une question.</p></div>
     <section class="encadre pile">
       <${Pastilles} etiquette="Ce téléphone est celui de" valeur=${choix} onChange=${setChoix} options=${parents.map((p) => ({ valeur: p.id, libelle: p.nom_affiche }))} />
@@ -101,8 +100,7 @@ function Formulaire() {
 
   return html`<main class="page pile-large" style="padding-top:24px">
     <div style="text-align:center" class="pile">
-      <div class="tangue" style="width:200px;margin:0 auto"><${Arche} taille=${200} /></div>
-      <${Vagues} />
+      <${ArcheSurLEau} taille=${200} />
       <h1>Bienvenue à bord</h1>
       <p class="doux">Quelques informations pour préparer l'arche. Tout se modifie plus tard dans les réglages.</p>
     </div>

@@ -1,8 +1,8 @@
 import { html, useRef } from '../../../vendor/preact-htm.js';
 import { useApp } from '../../contexte.js';
 import { ageDe, formatAge } from '../../core/temps.js';
-import { Arche } from '../illustrations/arche.js';
-import { Vagues, Etoiles } from '../illustrations/decor.js';
+import { Etoiles } from '../illustrations/decor.js';
+import { ArcheSurLEau } from '../illustrations/scene.js';
 import { Animal } from '../illustrations/animaux.js';
 import { Avatar } from './avatar.js';
 import { Retour, Auto, LuneTrait, Soleil } from './icones.js';
@@ -30,10 +30,7 @@ export function EnTete({ mention = null, onArche = null }) {
       </button>
       <${BoutonNuit} />
     </div>
-    <div class="entete-scene">
-      <div class="tangue"><${Arche} taille=${210} onClick=${onArche} /></div>
-      <${Vagues} />
-    </div>
+    <${ArcheSurLEau} taille=${210} onArche=${onArche} />
     <h1>${enfant.prenom}</h1>
     <p class="entete-age">${age}</p>
     ${mention ? html`<p class="entete-liturgie">${mention}</p>` : null}

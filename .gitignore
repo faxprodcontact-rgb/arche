@@ -3,3 +3,4 @@ docs/
 .superpowers/
 node_modules/
 dev/demo.html
+supabase/.temp/

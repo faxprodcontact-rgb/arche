@@ -3,8 +3,9 @@
 /* ---------- En-tête d'accueil ---------- */
 .entete { position: relative; padding: var(--espace-3) 0 var(--espace-4); text-align: center; }
 .entete-haut { display: flex; justify-content: space-between; align-items: center; }
-.entete-scene { position: relative; margin: var(--espace-2) auto 0; width: 210px; }
-.entete-scene .vagues { margin-top: -12px; }
+.scene-arche { position: relative; margin: var(--espace-2) auto 0; max-width: 340px; }
+.scene-bateau { position: relative; z-index: 1; margin: 0 auto; }
+.scene-arche .vagues { position: relative; z-index: 2; margin-top: -22px; }
 .entete h1 { font-size: 32px; margin-top: var(--espace-3); }
 .entete-age { color: var(--texte-doux); margin-top: var(--espace-1); }
 .entete-liturgie { margin-top: var(--espace-2); font-size: var(--taille-petit); color: var(--olive-texte); font-weight: 600; }
