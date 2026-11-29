@@ -7,6 +7,40 @@ import { Pastilles } from '../composants/pastilles.js';
 import { Avatar } from '../composants/avatar.js';
 import { BarreAction } from '../composants/barre-action.js';
 import { ChoixAnimal } from './premier-lancement.js';
+import { genererCode, empreinteCode } from '../../core/codes.js';
+
+const ADRESSE = 'https://faxprodcontact-rgb.github.io/arche/';
+
+// Le code d'accès d'un membre : créé à la demande, affiché une seule fois, à envoyer par WhatsApp ou SMS.
+function CodeAcces({ membre }) {
+  const { client, synchro, enfant } = useApp();
+  const [code, setCode] = useState(null);
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState(null);
+  if (!client) return null;
+  const message = (c) => `Voici ton accès au carnet de ${enfant.prenom} :\n1. Ouvre ${ADRESSE} dans Safari (iPhone) ou Chrome (Android), puis ajoute-la à l'écran d'accueil.\n2. Ouvre l'appli depuis son icône et tape ce code : ${c}`;
+  async function creer() {
+    setOccupe(true); setErreur(null);
+    try {
+      await synchro.synchroniser();
+      const nouveau = genererCode();
+      await client.rpc('definir_code', { membre: membre.id, empreinte: await empreinteCode(nouveau) });
+      setCode(nouveau);
+    } catch (err) { setErreur(`Impossible de créer le code : ${err.message}`); } finally { setOccupe(false); }
+  }
+  const partager = async () => {
+    try { if (navigator.share) await navigator.share({ text: message(code) }); else await navigator.clipboard.writeText(message(code)); } catch { /* partage annulé */ }
+  };
+  return html`<section class="encadre pile">
+    <h3>Accès à l'appli</h3>
+    ${code ? html`<p class="doux">Envoyez ce code à ${membre.nom_affiche}. Il ne s'affichera plus ; un nouveau code remplace l'ancien.</p>
+      <p class="chiffre" style="font-size:24px;letter-spacing:0.04em;text-align:center">${code}</p>
+      <button type="button" class="bouton-principal" onClick=${partager}>Envoyer le code</button>`
+      : html`<p class="doux">Un code personnel permet à ${membre.nom_affiche || 'ce membre'} d'ouvrir le carnet sur son téléphone, avec les droits choisis ici.</p>
+      <button type="button" class="bouton" disabled=${occupe} onClick=${creer}>${occupe ? 'Création…' : 'Créer un code d\'accès'}</button>`}
+    ${erreur ? html`<p class="erreur" role="alert">${erreur}</p>` : null}
+  </section>`;
+}
 
 const NOMS_SECTIONS = { repas: 'Repas (et réserve de lait)', sommeil: 'Sommeil', couches: 'Couches', sante: 'Santé', croissance: 'Croissance', premieres_fois: 'Premières fois' };
 const LIENS = ['Papy', 'Mamie', 'Tonton', 'Tata', 'Parrain', 'Marraine', 'Nounou', 'Autre'];
@@ -35,7 +69,7 @@ export function Famille() {
           : html`<p class="doux">Personne pour l'instant. Ajoutez papy, mamie, tonton, tata… et choisissez ce qu'ils voient.</p>`}
       </section>
       <button type="button" class="bouton-principal" onClick=${() => naviguer('/famille/nouveau')}>Ajouter un membre de la famille</button>
-      <p class="petit doux">Pour l'instant, l'appli est seulement sur ce téléphone. Quand elle sera partagée en ligne, chaque membre recevra son propre accès.</p>
+      <p class="petit doux">Ouvrez un membre pour lui créer un code d'accès personnel.</p>
     </div>`;
 }
 
@@ -92,6 +126,7 @@ export function Membre({ id }) {
         </section>`}
 
       ${erreur ? html`<p class="erreur" role="alert">${erreur}</p>` : null}
+      ${existant && m.id !== moi.id ? html`<${CodeAcces} membre=${m} />` : null}
       ${existant && !parent ? html`<button type="button" class="bouton" onClick=${() => { setApercu(m.id); naviguer('/'); }}>Voir l'appli comme ${m.nom_affiche}</button>` : null}
       ${existant && m.id !== moi.id ? (confirmer
         ? html`<div class="rangee"><button type="button" class="bouton bouton-danger" onClick=${retirer}>Oui, retirer</button>

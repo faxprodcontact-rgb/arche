@@ -7,6 +7,9 @@ import { sommeilEnCours } from './core/sommeil.js';
 import { Colombe, ArcEnCiel } from './ui/illustrations/decor.js';
 import { Animal } from './ui/illustrations/animaux.js';
 import { ErreurStockage } from './data/local.js';
+import { ErreurReseau } from './data/supabase.js';
+import { EcranConnexion } from './ui/ecrans/connexion.js';
+import { ArcheSurLEau } from './ui/illustrations/scene.js';
 import { PremierLancement } from './ui/ecrans/premier-lancement.js';
 import { BarreAjout } from './ui/composants/barre-ajout.js';
 import { Menu } from './ui/composants/menu.js';
@@ -14,7 +17,12 @@ import { Toast } from './ui/composants/toast.js';
 
 const cheminActuel = () => location.hash.replace(/^#/, '') || '/';
 
-export function App({ store }) {
+const lireMembre = () => { try { return globalThis.localStorage.getItem('arche:membre'); } catch { return null; } };
+
+export function App({ store, client = null, synchro = null }) {
+  // Carnet partagé : « verif » au démarrage, « rejoindre » sans code valide, « ok » une fois relié.
+  const [connexion, setConnexion] = useState(client ? (lireMembre() ? 'ok' : 'verif') : 'local');
+  const [etatSynchro, setEtatSynchro] = useState(null);
   const [donnees, setDonnees] = useState(store.etat());
   const [maintenant, setMaintenant] = useState(() => dateForcee() ?? new Date());
   const [chemin, setChemin] = useState(cheminActuel());
@@ -68,10 +76,44 @@ export function App({ store }) {
     }
   }, []);
 
+  useEffect(() => synchro?.ecouter(setEtatSynchro), []);
+  useEffect(() => {
+    if (!client) return undefined;
+    if (connexion === 'ok') {
+      const arreter = synchro.demarrer();
+      // Toujours relié ? (un membre retiré perd l'accès)
+      client.lire('appareils', 'select=membre_id').then((lignes) => {
+        if (!lignes.length) { globalThis.localStorage.removeItem('arche:membre'); setConnexion('rejoindre'); }
+      }).catch(() => {});
+      return arreter;
+    }
+    if (connexion === 'verif') {
+      client.assurerSession()
+        .then(() => client.lire('appareils', 'select=membre_id'))
+        .then(async (lignes) => {
+          if (!lignes.length) return setConnexion('rejoindre');
+          globalThis.localStorage.setItem('arche:membre', lignes[0].membre_id);
+          if (store.etat().reglages?.telephone_de !== lignes[0].membre_id) await store.enregistrerReglages({ telephone_de: lignes[0].membre_id });
+          setConnexion('ok');
+        })
+        .catch((err) => setConnexion(err instanceof ErreurReseau && store.etat().enfant ? 'ok' : 'rejoindre'));
+    }
+    return undefined;
+  }, [connexion]);
+
+  const relie = (membreId) => { globalThis.localStorage.setItem('arche:membre', membreId); setConnexion('ok'); location.hash = '#/'; };
+  const contexteDeBase = { store, executer, maintenant, client, synchro };
+  if (connexion === 'verif') {
+    return html`<main class="page" style="padding-top:80px;text-align:center"><${ArcheSurLEau} taille=${180} /><p class="doux" style="margin-top:16px">Connexion au carnet…</p></main>`;
+  }
+  if (connexion === 'rejoindre') {
+    return html`<${AppContext.Provider} value=${contexteDeBase}><${EcranConnexion} onConnecte=${relie} /><//>`;
+  }
+
   const membres = donnees.membres ?? [];
   const moi = membres.find((m) => m.id === reglages.telephone_de && !m.retire_le) ?? null;
   if (!donnees.enfant || !moi) {
-    return html`<${AppContext.Provider} value=${{ store, executer, maintenant }}><${PremierLancement} /><//>`;
+    return html`<${AppContext.Provider} value=${contexteDeBase}><${PremierLancement} /><//>`;
   }
 
   const membre = (apercu && membres.find((m) => m.id === apercu)) || moi;
@@ -83,7 +125,7 @@ export function App({ store }) {
   const Ecran = autorise ? route.ecran : Interdit;
 
   const valeur = {
-    store, donnees, enfant: donnees.enfant, reglages, membres, membre, moi, maintenant,
+    store, donnees, enfant: donnees.enfant, reglages, membres, membre, moi, maintenant, client, synchro, etatSynchro,
     naviguer, toast, executer, apercu, setApercu, ouvrirMenu: () => setMenuOuvert(true),
     celebrer: (type = 'colombe') => setFete({ type, cle: Date.now() }),
   };

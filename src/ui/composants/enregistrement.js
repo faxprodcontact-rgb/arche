@@ -3,9 +3,12 @@ import { useApp } from '../../contexte.js';
 import { verifierPlage } from '../../core/temps.js';
 
 export function useEnregistrement() {
-  const { store, membre, toast, naviguer, executer, celebrer } = useApp();
+  const { store, membre, toast, naviguer, executer, celebrer, apercu } = useApp();
+  // En aperçu (« voir l'appli comme… »), rien n'est enregistré : la note serait au nom d'un autre.
+  const bloqueParApercu = () => { if (apercu) toast("Aperçu : rien n'est enregistré. Touchez « Revenir » en haut."); return Boolean(apercu); };
 
   async function noter(type, { debut, fin = null }, donnees, message, { actions = [], retour = '/', fete = 'colombe', apres = null, futur = false } = {}) {
+    if (bloqueParApercu()) return { erreur: null };
     const d = debut ?? new Date();
     const erreur = futur ? null : verifierPlage(d, fin, new Date());
     if (erreur) return { erreur };
@@ -23,6 +26,7 @@ export function useEnregistrement() {
   }
 
   async function enregistrer(evt, patch, message = 'Modification enregistrée', { retour = '/', futur = false } = {}) {
+    if (bloqueParApercu()) return { erreur: null };
     const debut = patch.debut ?? new Date(evt.debut);
     const fin = 'fin' in patch ? patch.fin : evt.fin ? new Date(evt.fin) : null;
     const erreur = futur ? null : verifierPlage(debut, fin, new Date());
@@ -36,6 +40,7 @@ export function useEnregistrement() {
   }
 
   async function supprimer(evt, { retour = '/' } = {}) {
+    if (bloqueParApercu()) return;
     await executer(store.supprimerEvenement(evt.id));
     toast('Note supprimée', { annuler: () => executer(store.restaurerEvenement(evt.id)) });
     if (retour) naviguer(retour);

@@ -119,3 +119,17 @@ test('stockage indisponible (navigation privée) : message adapté', async () =>
   const { store } = await nouveauStore(bloque);
   await assert.rejects(store.ajouterEvenement('couche', { debut: maintenant() }, 'p1'), /navigation privée/);
 });
+
+test('surEcriture signale chaque enregistrement modifié, avec sa table', async () => {
+  const { store } = await nouveauStore();
+  const vus = [];
+  store.surEcriture((table, x) => vus.push(`${table}:${x.id ?? 'reglages'}`));
+  const e = await store.ajouterEvenement('couche', { debut: maintenant() }, 'p1');
+  await store.modifierEvenement(e.id, { donnees: { note: 'x' } });
+  await store.supprimerEvenement(e.id);
+  await store.enregistrerMembre({ id: 'm1', nom_affiche: 'Papy', role: 'famille' });
+  await store.enregistrerEnfant({ id: 'e1', prenom: 'Bébé', date_naissance: '2026-03-07' });
+  await store.enregistrerReglages({ consignes_garde: 'x' });
+  await store.remplacerTout(store.etat());
+  assert.deepEqual(vus, [`evenements:${e.id}`, `evenements:${e.id}`, `evenements:${e.id}`, 'membres:m1', 'enfants:e1', 'reglages:reglages']);
+});

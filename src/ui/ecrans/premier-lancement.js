@@ -60,13 +60,13 @@ function RecupererAuDemarrage() {
 }
 
 // Fait une seule fois, par l'ami, en installant l'appli sur le téléphone d'un parent.
-export function PremierLancement() {
+export function PremierLancement({ apresCreation = null }) {
   const { store } = useApp();
   const existants = store.etat().enfant ? store.membresActifs().filter((m) => m.role === 'parent') : [];
-  return existants.length ? html`<${ChoixTelephone} parents=${existants} />` : html`<${Formulaire} />`;
+  return existants.length && !apresCreation ? html`<${ChoixTelephone} parents=${existants} />` : html`<${Formulaire} apresCreation=${apresCreation} />`;
 }
 
-function Formulaire() {
+function Formulaire({ apresCreation = null }) {
   const { store, executer } = useApp();
   const [prenom, setPrenom] = useState('');
   const [naissance, setNaissance] = useState('');
@@ -95,7 +95,8 @@ function Formulaire() {
       });
     })());
     demanderStockageDurable();
-    location.hash = '#/';
+    if (apresCreation) await apresCreation();
+    else location.hash = '#/';
   }
 
   return html`<main class="page pile-large" style="padding-top:24px">
@@ -137,6 +138,6 @@ function Formulaire() {
 
     ${erreur ? html`<p class="erreur" role="alert">${erreur}</p>` : null}
     <button type="button" class="bouton-principal" onClick=${commencer}>Commencer</button>
-    <${RecupererAuDemarrage} />
+    ${apresCreation ? null : html`<${RecupererAuDemarrage} />`}
   </main>`;
 }

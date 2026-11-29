@@ -25,7 +25,7 @@ function Entree({ titre, detail, route }) {
 }
 
 export function Reglages() {
-  const { store, reglages, executer, maintenant } = useApp();
+  const { store, reglages, executer, maintenant, client, etatSynchro } = useApp();
   const nbFamille = store.membresActifs().filter((m) => m.role !== 'parent').length;
   return html`<${ReserveAuxParents}>
     <${EnteteEcran} titre="Réglages" animal="tortue" />
@@ -41,6 +41,7 @@ export function Reglages() {
         <input type="checkbox" checked=${reglages.priere_du_soir !== false} onChange=${(e) => executer(store.enregistrerReglages({ priere_du_soir: e.currentTarget.checked }))} />
         <span>Prière du soir<span class="petit doux" style="display:block;font-weight:600">Une petite carte le soir, entre 19 h et 22 h</span></span>
       </label>
+      ${client ? html`<p class="encadre petit" role="status"><strong>Carnet partagé</strong> · ${!etatSynchro ? 'en attente' : etatSynchro.etat === 'hors-ligne' ? `hors ligne, ${etatSynchro.enAttente} modification(s) en attente` : etatSynchro.etat === 'erreur' ? 'un souci de synchronisation, nouvel essai bientôt' : `à jour${etatSynchro.enAttente ? `, ${etatSynchro.enAttente} en cours d'envoi` : ''}`}</p>` : null}
       <p class="petit doux" style="text-align:center">L'Arche · version ${VERSION}</p>
     </div>
   <//>`;
@@ -63,7 +64,7 @@ export function Consignes() {
 }
 
 export function BebeEtParents() {
-  const { store, enfant, reglages, executer, toast, naviguer } = useApp();
+  const { store, enfant, reglages, executer, toast, naviguer, client } = useApp();
   const parents = store.membresActifs().filter((m) => m.role === 'parent');
   const [prenom, setPrenom] = useState(enfant.prenom);
   const [naissance, setNaissance] = useState(enfant.date_naissance);
@@ -84,7 +85,7 @@ export function BebeEtParents() {
       <label class="champ"><span>Prénom du bébé</span><input type="text" value=${prenom} onInput=${(e) => setPrenom(e.currentTarget.value)} /></label>
       <label class="champ"><span>Date de naissance</span><input type="date" value=${naissance} max=${cleJour(new Date())} onInput=${(e) => setNaissance(e.currentTarget.value)} /></label>
       <${Pastilles} etiquette="C'est" valeur=${sexe} onChange=${setSexe} options=${[{ valeur: 'M', libelle: 'Un garçon' }, { valeur: 'F', libelle: 'Une fille' }]} />
-      ${parents.length > 1 ? html`<${Pastilles} etiquette="Ce téléphone est celui de" valeur=${telephone} onChange=${setTelephone}
+      ${parents.length > 1 && !client ? html`<${Pastilles} etiquette="Ce téléphone est celui de" valeur=${telephone} onChange=${setTelephone}
         options=${parents.map((p) => ({ valeur: p.id, libelle: p.nom_affiche }))} />` : null}
       <button type="button" class="bouton-lien" onClick=${() => naviguer('/famille')}>Modifier les parents (prénom, animal)</button>
       ${erreur ? html`<p class="erreur" role="alert">${erreur}</p>` : null}

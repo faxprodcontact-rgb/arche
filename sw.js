@@ -1,5 +1,5 @@
 // Service worker : le réseau d'abord (les mises à jour arrivent toutes seules), le cache si pas de réseau.
-const VERSION = '1.0.3';
+const VERSION = '1.1.0';
 const CACHE = `arche-${VERSION}`;
 const DELAI_RESEAU = 4000;
 
@@ -8,8 +8,10 @@ const FICHIERS = [
   './index.html',
   './manifest.webmanifest',
   './src/app.js',
+  './src/config.js',
   './src/contexte.js',
   './src/core/aliments.js',
+  './src/core/codes.js',
   './src/core/descriptions.js',
   './src/core/droits.js',
   './src/core/fetes.js',
@@ -25,12 +27,15 @@ const FICHIERS = [
   './src/core/sauvegarde.js',
   './src/core/sommeil.js',
   './src/core/stats.js',
+  './src/core/synchro.js',
   './src/core/temps.js',
   './src/core/textes-sacres.js',
   './src/core/textes.js',
   './src/core/versets.js',
   './src/data/local.js',
   './src/data/store.js',
+  './src/data/supabase.js',
+  './src/data/synchro.js',
   './src/data/uuid.js',
   './src/main.js',
   './src/routes.js',
@@ -57,6 +62,7 @@ const FICHIERS = [
   './src/ui/ecrans/aliments.js',
   './src/ui/ecrans/biberon.js',
   './src/ui/ecrans/bientot.js',
+  './src/ui/ecrans/connexion.js',
   './src/ui/ecrans/couche.js',
   './src/ui/ecrans/croissance.js',
   './src/ui/ecrans/dents.js',

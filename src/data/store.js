@@ -10,6 +10,8 @@ export function createStore(adapter, {
 } = {}) {
   let donnees = vide();
   const ecouteurs = new Set();
+  const ecrivains = new Set();
+  const signaler = (table, x) => { for (const fn of ecrivains) fn(table, x); };
 
   async function sauver(suivantes) {
     await adapter.ecrire(suivantes);
@@ -24,6 +26,7 @@ export function createStore(adapter, {
   };
   async function remplacerEvenement(e) {
     await sauver({ ...donnees, evenements: donnees.evenements.map((x) => (x.id === e.id ? e : x)) });
+    signaler('evenements', e);
     return e;
   }
 
@@ -44,6 +47,7 @@ export function createStore(adapter, {
         auteur_id: auteurId, cree_le: t, modifie_le: t, supprime_le: null,
       };
       await sauver({ ...donnees, evenements: [...donnees.evenements, e] });
+      signaler('evenements', e);
       return e;
     },
     async modifierEvenement(id, patch) {
@@ -63,16 +67,20 @@ export function createStore(adapter, {
     },
 
     async enregistrerEnfant(enfant) {
-      await sauver({ ...donnees, enfant: { ...enfant, modifie_le: horodatage() } });
+      const e = { ...enfant, modifie_le: horodatage() };
+      await sauver({ ...donnees, enfant: e });
+      signaler('enfants', e);
     },
     async enregistrerMembre(membre) {
       const m = { ...membre, modifie_le: horodatage() };
       const existe = donnees.membres.some((x) => x.id === m.id);
       await sauver({ ...donnees, membres: existe ? donnees.membres.map((x) => (x.id === m.id ? m : x)) : [...donnees.membres, m] });
+      signaler('membres', m);
     },
     async supprimerMembre(id) {
       const t = horodatage();
       await sauver({ ...donnees, membres: donnees.membres.map((x) => (x.id === id ? { ...x, retire_le: t, modifie_le: t } : x)) });
+      signaler('membres', donnees.membres.find((x) => x.id === id));
     },
     membresActifs: () => donnees.membres.filter((m) => !m.retire_le),
     async enregistrerReglages(patch) {
@@ -82,10 +90,16 @@ export function createStore(adapter, {
       const horodatages = { ...(avant.horodatages ?? {}) };
       for (const cle of Object.keys(patch)) horodatages[cle] = t;
       await sauver({ ...donnees, reglages: { ...avant, ...patch, horodatages, modifie_le: t } });
+      signaler('reglages', donnees.reglages);
     },
     async remplacerTout(nouvelles) {
       await sauver({ ...vide(), ...nouvelles });
       return true;
+    },
+    // La synchro écoute ici chaque enregistrement modifié (remplacerTout ne signale rien).
+    surEcriture(fn) {
+      ecrivains.add(fn);
+      return () => ecrivains.delete(fn);
     },
     ecouter(fn) {
       ecouteurs.add(fn);
