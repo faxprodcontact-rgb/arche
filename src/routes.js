@@ -5,6 +5,7 @@ import { Accueil } from './ui/ecrans/accueil.js';
 import { Bientot } from './ui/ecrans/bientot.js';
 import { Biberon } from './ui/ecrans/biberon.js';
 import { Tetee } from './ui/ecrans/tetee.js';
+import { Lait } from './ui/ecrans/lait.js';
 import { Dodo } from './ui/ecrans/dodo.js';
 import { Couche } from './ui/ecrans/couche.js';
 import { Plus } from './ui/ecrans/plus.js';
@@ -34,6 +35,7 @@ const parents = (Ecran) => (props) => html`<${ReserveAuxParents}><${Ecran} ...${
 
 export const ROUTES = [
   { motif: '/', ecran: Accueil },
+  { motif: '/lait', ecran: Lait, saisie: true, garde: noter('biberon') },
   { motif: '/biberon', ecran: Biberon, saisie: true, garde: noter('biberon') },
   { motif: '/tetee', ecran: Tetee, saisie: true, garde: noter('tetee') },
   { motif: '/dodo', ecran: Dodo, saisie: true, garde: noter('sommeil') },

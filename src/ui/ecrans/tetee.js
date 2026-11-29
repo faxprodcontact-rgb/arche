@@ -47,7 +47,7 @@ function ChronoTetee({ tetee }) {
   </div>`;
 }
 
-export function Tetee({ existant = null }) {
+export function Tetee({ existant = null, onglets = null, titre = null }) {
   const { store, membre, executer, toast } = useApp();
   const { noter, enregistrer, supprimer } = useEnregistrement();
   const evenements = store.evenements();
@@ -64,7 +64,7 @@ export function Tetee({ existant = null }) {
   const [erreur, setErreur] = useState(null);
 
   if (enCours) {
-    return html`<${EnteteEcran} titre="Tétée en cours" section="repas" animal="brebis" /><${ChronoTetee} tetee=${enCours} />`;
+    return html`<${EnteteEcran} titre="Tétée en cours" section="repas" animal="brebis" />${onglets}<${ChronoTetee} tetee=${enCours} />`;
   }
 
   async function commencer(c) {
@@ -85,8 +85,9 @@ export function Tetee({ existant = null }) {
     if (res?.erreur) setErreur(res.erreur);
   }
 
-  return html`<${EnteteEcran} titre=${existant ? 'Modifier la tétée' : 'Tétée'} section="repas" animal="brebis" />
+  return html`<${EnteteEcran} titre=${existant ? 'Modifier la tétée' : titre ?? 'Tétée'} section="repas" animal="brebis" />
     <div class="pile-large">
+      ${onglets}
       ${existant ? null : html`<div class="pile">
         ${dernier ? html`<p class="doux" style="text-align:center">Dernière fois : côté ${COTE[dernier]}</p>` : null}
         <div class="rangee" style="gap:12px">

@@ -18,7 +18,7 @@ import { useEnregistrement } from '../composants/enregistrement.js';
 const QUANTITES = [60, 90, 120, 150, 180, 210, 240, 270, 300];
 const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function Biberon({ existant = null }) {
+export function Biberon({ existant = null, onglets = null, titre = null }) {
   const { store, enfant, membre, maintenant, reglages, executer } = useApp();
   const { noter, enregistrer, supprimer } = useEnregistrement();
   const precedent = existant ?? dernierBiberon(store.evenements());
@@ -71,8 +71,9 @@ export function Biberon({ existant = null }) {
     if (res?.erreur) setErreur(res.erreur);
   }
 
-  return html`<${EnteteEcran} titre=${existant ? 'Modifier le biberon' : 'Biberon'} section="repas" animal="ourson" />
+  return html`<${EnteteEcran} titre=${existant ? 'Modifier le biberon' : titre ?? 'Biberon'} section="repas" animal="ourson" />
     <div class="pile-large">
+      ${onglets}
       <div class="encadre" style="text-align:center">
         <div class="rangee" style="justify-content:center;gap:20px">
           <button type="button" class="bouton-rond" aria-label="Moins 10 ml" onClick=${() => ajuster(-10)}>−</button>

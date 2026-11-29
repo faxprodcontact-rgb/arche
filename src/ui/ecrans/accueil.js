@@ -22,8 +22,7 @@ const JOUR = 86400000;
 function CarteRepas({ evenements }) {
   const { maintenant, membre, naviguer } = useApp();
   const r = dernierRepas(evenements);
-  const versTetee = r?.type === 'tetee' && !r.fin && peutNoter(membre, 'tetee');
-  const ouvrir = versTetee ? () => naviguer('/tetee') : peutNoter(membre, 'biberon') ? () => naviguer('/biberon') : null;
+  const ouvrir = peutNoter(membre, 'biberon') ? () => naviguer('/lait') : null;
   if (!r) return html`<${Carte} section="repas" animal="ourson" titre="Dernier repas" valeur="Rien de noté" onClick=${ouvrir} />`;
   if (r.type === 'tetee' && !r.fin) {
     return html`<${Carte} section="repas" animal="brebis" titre="Tétée en cours" valeur=${`${minutesTetee(r, maintenant)} min`}

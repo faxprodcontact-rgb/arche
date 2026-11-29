@@ -49,7 +49,7 @@ select pg_temp.etre('00000000-0000-0000-0000-0000000000a2');
 insert into resultats values ('la tante rejoint avec son code', (select rejoindre('arche-tata-0000-0001') = '20000000-0000-0000-0000-000000000002'));
 insert into resultats values ('la tante voit le biberon et le dodo, pas la couche', (select count(*) = 2 and bool_and(type <> 'couche') from evenements));
 insert into resultats values ('la tante ne peut pas noter', pg_temp.refuse($q$insert into evenements (id, type, debut, auteur_id) values ('30000000-0000-0000-0000-000000000010', 'biberon', now(), '20000000-0000-0000-0000-000000000002')$q$));
-insert into resultats values ('la tante ne lit pas les codes', (select pg_temp.refuse('select count(*) from codes') or (select count(*) = 0 from codes)));
+insert into resultats values ('la tante ne lit pas les codes', pg_temp.refuse('select count(*) from codes'));
 insert into resultats values ('la tante ne crée pas de code', pg_temp.refuse($q$select definir_code('20000000-0000-0000-0000-000000000002', 'x')$q$));
 with u as (update membres set peut_noter = true where id = '20000000-0000-0000-0000-000000000002' returning 1) insert into resultats select 'la tante ne modifie pas la famille', count(*) = 0 from u;
 reset role;
