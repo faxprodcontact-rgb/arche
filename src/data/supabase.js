@@ -30,9 +30,16 @@ export function createClientSupabase({ url, cle, stockage = globalThis.localStor
   }
 
   async function renouveler(s) {
-    const { json } = await brut('POST', '/auth/v1/token?grant_type=refresh_token', { corps: { refresh_token: s.refresh_token } });
-    garderSession(json);
-    return json;
+    try {
+      const { json } = await brut('POST', '/auth/v1/token?grant_type=refresh_token', { corps: { refresh_token: s.refresh_token } });
+      garderSession(json);
+      return json;
+    } catch (err) {
+      if (err instanceof ErreurReseau) throw err;
+      // Le serveur ne reconnaît plus cette session (supprimée) : on l'oublie, une nouvelle sera créée.
+      stockage.removeItem(cleSession);
+      throw new ErreurServeur('Session expirée', 401);
+    }
   }
 
   async function jeton() {

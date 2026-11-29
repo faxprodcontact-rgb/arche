@@ -7,7 +7,7 @@ import { sommeilEnCours } from './core/sommeil.js';
 import { Colombe, ArcEnCiel } from './ui/illustrations/decor.js';
 import { Animal } from './ui/illustrations/animaux.js';
 import { ErreurStockage } from './data/local.js';
-import { ErreurReseau } from './data/supabase.js';
+import { ErreurReseau, ErreurServeur } from './data/supabase.js';
 import { EcranConnexion } from './ui/ecrans/connexion.js';
 import { ArcheSurLEau } from './ui/illustrations/scene.js';
 import { PremierLancement } from './ui/ecrans/premier-lancement.js';
@@ -77,26 +77,42 @@ export function App({ store, client = null, synchro = null }) {
   }, []);
 
   useEffect(() => synchro?.ecouter(setEtatSynchro), []);
+  // Ce téléphone n'est plus relié au carnet (membre retiré, carnet supprimé) : on repart de zéro.
+  const reinitialiser = async () => {
+    client.oublierSession();
+    for (const cle of ['arche:membre', 'arche:attente', 'arche:dernier-recu']) globalThis.localStorage.removeItem(cle);
+    await store.remplacerTout({ enfant: null, membres: [], evenements: [], reglages: null });
+    setConnexion('verif');
+  };
+  const nonRelie = (err) => err instanceof ErreurServeur && [401, 403].includes(err.statut);
+
   useEffect(() => {
     if (!client) return undefined;
     if (connexion === 'ok') {
       const arreter = synchro.demarrer();
       // Toujours relié ? (un membre retiré perd l'accès)
       client.lire('appareils', 'select=membre_id').then((lignes) => {
-        if (!lignes.length) { globalThis.localStorage.removeItem('arche:membre'); setConnexion('rejoindre'); }
-      }).catch(() => {});
+        if (!lignes.length) reinitialiser();
+      }).catch((err) => { if (nonRelie(err)) reinitialiser(); });
       return arreter;
     }
     if (connexion === 'verif') {
       client.assurerSession()
         .then(() => client.lire('appareils', 'select=membre_id'))
         .then(async (lignes) => {
-          if (!lignes.length) return setConnexion('rejoindre');
+          if (!lignes.length) {
+            // Pas relié : un ancien carnet resté sur le téléphone ne doit pas être remis en ligne par erreur.
+            if (lireMembre()) return reinitialiser();
+            return setConnexion('rejoindre');
+          }
           globalThis.localStorage.setItem('arche:membre', lignes[0].membre_id);
           if (store.etat().reglages?.telephone_de !== lignes[0].membre_id) await store.enregistrerReglages({ telephone_de: lignes[0].membre_id });
           setConnexion('ok');
         })
-        .catch((err) => setConnexion(err instanceof ErreurReseau && store.etat().enfant ? 'ok' : 'rejoindre'));
+        .catch((err) => {
+          if (nonRelie(err)) return reinitialiser();
+          setConnexion(err instanceof ErreurReseau && store.etat().enfant ? 'ok' : 'rejoindre');
+        });
     }
     return undefined;
   }, [connexion]);

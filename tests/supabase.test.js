@@ -63,3 +63,11 @@ test('sans réseau : ErreurReseau ; refus du serveur : ErreurServeur avec son me
   await assert.rejects(c.lire('membres'), ErreurReseau);
   await assert.rejects(c.rpc('rejoindre', { code: 'x' }), (e) => e instanceof ErreurServeur && e.message === 'Code inconnu' && e.statut === 400);
 });
+
+test('une session refusée par le serveur est oubliée (le téléphone pourra en recréer une)', async () => {
+  const stockage = fauxStockage(); stockage.setItem('arche:session', JSON.stringify(session(1000)));
+  const { f } = fauxReseau([{ statut: 400, corps: { message: 'Invalid Refresh Token: User not found' } }]);
+  const c = createClientSupabase({ url: URL_, cle: 'publique', stockage, fetch: f, maintenant: () => 990 * 1000 });
+  await assert.rejects(c.lire('membres'), (e) => e instanceof ErreurServeur && e.statut === 401);
+  assert.equal(c.session(), null);
+});
