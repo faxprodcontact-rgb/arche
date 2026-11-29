@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f1e4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="L'Arche">
+  <meta name="description" content="Le carnet de bord du bébé, pour les parents et la famille.">
+  <title>L'Arche</title>
+  <script>
+    // Mode nuit appliqué avant l'affichage, pour éviter un flash clair à 3 h du matin.
+    try {
+      var r = (JSON.parse(localStorage.getItem('arche:v1')) || {}).reglages || {};
+      var h = new Date().getHours();
+      var nuit = r.mode_nuit === 'nuit' || (r.mode_nuit !== 'jour' && (h >= 21 || h < 7));
+      document.documentElement.dataset.nuit = nuit ? '1' : '0';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/composants.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>L'Arche a besoin de JavaScript pour fonctionner.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

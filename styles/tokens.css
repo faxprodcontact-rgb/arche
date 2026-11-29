@@ -1,0 +1,128 @@
+/* Jetons de design — L'Arche. Jour : papier crème et ciel lavé. Nuit : bleu nuit étoilé. */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../vendor/fonts/fraunces-soft.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('../vendor/fonts/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Fond et texte */
+  --fond: #f8f1e4;
+  --fond-carte: #fffaf1;
+  --fond-creux: #efe5d3;
+  --trait: #e2d4bd;
+  --trait-fort: #98866e;   /* bordures des champs et pastilles (contraste 3:1) */
+  --texte: #3a2c25;
+  --texte-doux: #736257;
+
+  /* L'arche */
+  --ciel: #cfe3ec;
+  --ciel-fonce: #3f6b82;
+  --bois: #b27547;
+  --bois-fonce: #7a4b2a;
+  --olive: #7b8c4a;
+  --olive-texte: #64713c;
+  --or: #c99a3b;
+  --ecume: #ffffff;
+
+  /* Arc-en-ciel : une couleur par partie (fond doux + encre lisible) */
+  --repas: #f1b48a;        --repas-encre: #7a3d18;
+  --sommeil: #aab3e3;      --sommeil-encre: #37417f;
+  --couches: #f0d58a;      --couches-encre: #76570b;
+  --sante: #eba3a0;        --sante-encre: #782d2a;
+  --croissance: #b2d0a0;   --croissance-encre: #365b27;
+  --premieres: #d2b6dc;    --premieres-encre: #663b78;
+  --stats: #a8cde0;        --stats-encre: #28576f;
+
+  --action: #7a4b2a;       /* bouton principal : le bois de l'arche */
+  --action-texte: #fffaf1;
+  --alerte: #9f5019;       /* fièvre, pot bientôt périmé */
+  --alerte-fond: #fbe3cf;
+
+  /* Formes */
+  --rayon: 20px;
+  --rayon-petit: 12px;
+  --ombre: 0 1px 0 rgba(28, 24, 20, 0.05), 0 8px 20px -12px rgba(28, 24, 20, 0.28);
+
+  /* Espaces */
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-5: 24px;
+  --espace-6: 36px;
+
+  /* Typographie */
+  --police-titre: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --police-texte: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --taille-texte: 17px;
+  --taille-petit: 15px;
+  --taille-chiffre: 34px;
+  --taille-chiffre-saisie: 52px;
+  --rayon-moyen: 16px;
+
+  --hauteur-barre: 76px;
+
+  /* Illustrations (papier découpé). La nuit, un filtre les atténue (voir base.css). */
+  --encre: #3a2c25;
+  --joues: #f2a39b;
+  --brun-nez: #6e4127;
+  --pelage-dore: #f2c66e;   --criniere: #d9893d;
+  --pelage-laine: #fdf9f1;  --laine-ombre: #e8dccb;  --museau-agneau: #f1dcc6;  --museau-brebis: #d9c0a6;
+  --pelage-brun: #b9824f;   --museau: #efd5b0;
+  --pelage-girafe: #f1cb66; --taches: #c4843d;       --museau-girafe: #f7dfa0;
+  --pelage-gris: #aab6c6;   --gris-clair: #cbd3de;   --oreille-elephant: #e8c4c4;
+  --plume-blanche: #ffffff; --bec: #ec9f3c;
+  --plume-jaune: #f6d250;
+  --plume-hibou: #a2836a;   --disque: #f4e6cd;
+  --pelage-roux: #df7c3c;   --queue-rousse: #eb9a5f; --creme: #f8e8d2;
+  --pelage-lapin: #e9e0d6;  --rose: #f0a8b0;
+  --carapace: #7f9e57;      --carapace-clair: #a3bd7a; --peau-tortue: #b3cd88;
+  --bois-clair: #d49c69;    --gencive: #f3bdb8;     --lune: #f3e2a9;
+}
+
+:root[data-nuit='1'] {
+  color-scheme: dark;
+
+  --fond: #121a31;
+  --fond-carte: #1a2442;
+  --fond-creux: #222d50;
+  --trait: #2c3860;
+  --trait-fort: #63709c;
+  --texte: #e8e0cf;
+  --texte-doux: #a4a3b9;
+
+  --ciel: #24315a;
+  --ciel-fonce: #8fb4cc;
+  --bois: #8a5d3c;
+  --bois-fonce: #c79a6e;
+  --olive: #98a96a;
+  --olive-texte: #98a96a;
+  --or: #d8b46a;
+  --ecume: #c9d3ea;
+
+  --repas: #5a3e33;        --repas-encre: #f2bf9b;
+  --sommeil: #333c6e;      --sommeil-encre: #c1c8f0;
+  --couches: #54492a;      --couches-encre: #ecd598;
+  --sante: #5a3434;        --sante-encre: #f0b3af;
+  --croissance: #33492f;   --croissance-encre: #bfdcab;
+  --premieres: #4a3a55;    --premieres-encre: #dcc3e6;
+  --stats: #2c4a5c;        --stats-encre: #b4d6e8;
+
+  --action: #d8b46a;
+  --action-texte: #121a31;
+  --alerte: #f0a060;
+  --alerte-fond: #4a3222;
+
+  --ombre: 0 1px 0 rgba(0, 0, 0, 0.25), 0 8px 20px -12px rgba(0, 0, 0, 0.6);
+}

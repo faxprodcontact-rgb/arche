@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planche des illustrations</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/animations.css">
+  <style>
+    .planche { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; }
+    .case { background: var(--fond-carte); border-radius: 16px; padding: 8px; display: grid; justify-items: center; gap: 4px; font-size: 12px; }
+    section { padding: 16px; position: relative; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { html, render, useState } from '../vendor/preact-htm.js';
+    import { Animal, ANIMAUX } from '../src/ui/illustrations/animaux.js';
+    import { Arche } from '../src/ui/illustrations/arche.js';
+    import { Vagues, Colombe, ArcEnCiel, Etoiles, Lune, Bouche } from '../src/ui/illustrations/decor.js';
+    import { Visage } from '../src/ui/illustrations/visages.js';
+
+    function Planche() {
+      const [nuit, setNuit] = useState(false);
+      const [dents, setDents] = useState(new Set(['bas-droite-1', 'bas-gauche-1']));
+      document.documentElement.dataset.nuit = nuit ? '1' : '0';
+      const basculer = (cle) => { const s = new Set(dents); s.has(cle) ? s.delete(cle) : s.add(cle); setDents(s); };
+      return html`<main class="page pile-large" style="padding-top:16px">
+        <button onClick=${() => setNuit(!nuit)}>${nuit ? 'Jour' : 'Nuit'}</button>
+        <section><div class="tangue" style="width:220px"><${Arche} taille=${220} /></div><${Vagues} /></section>
+        ${['eveille', 'dort', 'fete'].map((etat) => html`<section><h3>${etat}</h3><div class="planche">
+          ${ANIMAUX.map((nom) => html`<div class="case"><${Animal} nom=${nom} etat=${etat} taille=${72} />${nom}</div>`)}
+        </div></section>`)}
+        <section class="rangee"><${Colombe} taille=${90} /><${Lune} taille=${40} />
+          <${Visage} humeur="aime" /><${Visage} humeur="bof" /><${Visage} humeur="pas_aime" /></section>
+        <section><${ArcEnCiel} taille=${260} anime=${true} /></section>
+        <section style="height:120px;background:var(--fond-creux);border-radius:16px"><${Etoiles} /></section>
+        <section><${Bouche} presentes=${dents} onDent=${basculer} /></section>
+      </main>`;
+    }
+    render(html`<${Planche} />`, document.getElementById('app'));
+  </script>
+</body>
+</html>
