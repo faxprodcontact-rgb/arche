@@ -98,7 +98,7 @@ export function App({ store }) {
       <span>${erreur}</span><button type="button" onClick=${() => setErreur(null)}>Fermer</button>
     </div>` : null}
     <main class="page"><${Ecran} key=${chemin} ...${route.params} /></main>
-    ${route.saisie && autorise ? null : html`<${BarreAjout} dodoEnCours=${Boolean(sommeilEnCours(store.evenements()))} />`}
+    ${route.saisie && autorise ? null : html`<${BarreAjout} surAccueil=${chemin === '/'} dodoEnCours=${Boolean(sommeilEnCours(store.evenements()))} />`}
     ${message ? html`<${Toast} key=${message.cle} ...${message} onFermer=${() => setMessage(null)} />` : null}
     ${menuOuvert ? html`<${Menu} onFermer=${() => setMenuOuvert(false)} />` : null}
     ${fete ? html`<${Fete} key=${fete.cle} type=${fete.type} />` : null}

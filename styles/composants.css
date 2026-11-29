@@ -222,3 +222,6 @@ button.carte:active { transform: translateY(1px); }
 .etiquette-badge { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--espace-3); border-radius: 999px; font-weight: 600; font-size: var(--taille-petit); background: var(--repas); color: var(--repas-encre); }
 :root[data-nuit='1'] .toast { background: #2a3560; color: var(--texte); box-shadow: inset 0 0 0 1px #63709c, 0 10px 30px -12px rgba(0, 0, 0, 0.6); }
 :root[data-nuit='1'] .toast button { color: var(--texte); }
+
+.barre-ajout .bouton-accueil[aria-current='page'] { background: var(--fond-creux); }
+.barre-ajout-rangee { gap: 2px; }
