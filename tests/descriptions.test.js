@@ -17,3 +17,8 @@ test('decrire donne un titre et un détail lisibles', () => {
   assert.equal(decrire(ev('temperature', { celsius: 38.2 })).titre, 'Température : 38,2 °C');
   assert.equal(decrire(ev('mesure', { poids_kg: 7.9, taille_cm: 68, tete_cm: null })).detail, '7,9 kg · 68 cm');
 });
+
+test('un repas solide affiche le poids de chaque aliment quand il est noté', () => {
+  assert.equal(decrire(ev('repas', { aliments: ['carotte', 'pomme'], grammes: { carotte: 60, pomme: 42.5 }, appreciation: 'aime', reactions: [] })).titre, 'Repas : carotte (60 g), pomme (42,5 g)');
+  assert.equal(decrire(ev('repas', { aliments: ['carotte', 'riz'], grammes: { carotte: 60 }, appreciation: 'aime', reactions: [] })).titre, 'Repas : carotte (60 g), riz');
+});

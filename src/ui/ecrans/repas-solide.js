@@ -10,17 +10,13 @@ import { ZoneSuppression } from '../composants/zone-suppression.js';
 import { useEnregistrement } from '../composants/enregistrement.js';
 import { Visage } from '../illustrations/visages.js';
 import { pronom } from '../../core/textes.js';
+import { lireNombre, formatNombre } from '../../core/nombres.js';
 
 export const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 export const APPRECIATIONS = [
   { valeur: 'aime', libelle: 'A aimé' },
   { valeur: 'bof', libelle: 'Bof' },
   { valeur: 'pas_aime', libelle: "N'a pas aimé" },
-];
-const QUANTITES = [
-  { valeur: 'quelques_cuilleres', libelle: 'Quelques cuillères' },
-  { valeur: 'moitie', libelle: 'La moitié' },
-  { valeur: 'tout', libelle: 'Tout' },
 ];
 
 export function RepasSolide({ existant = null }) {
@@ -30,7 +26,8 @@ export function RepasSolide({ existant = null }) {
   const [famille, setFamille] = useState('legumes');
   const [recherche, setRecherche] = useState('');
   const [nouveau, setNouveau] = useState('');
-  const [quantite, setQuantite] = useState(existant?.donnees.quantite ?? 'moitie');
+  // Le poids mangé de chaque aliment, en grammes (facultatif) : { carotte: '60' }.
+  const [grammes, setGrammes] = useState(() => Object.fromEntries(Object.entries(existant?.donnees.grammes ?? {}).map(([a, g]) => [a, formatNombre(g)])));
   const [appreciation, setAppreciation] = useState(existant?.donnees.appreciation ?? 'aime');
   const [reactions, setReactions] = useState(existant?.donnees.reactions ?? []);
   const [heure, setHeure] = useState(existant ? new Date(existant.debut) : null);
@@ -45,7 +42,15 @@ export function RepasSolide({ existant = null }) {
 
   async function valider() {
     if (!choisis.length) return setErreur('Choisissez au moins un aliment.');
-    const donnees = { aliments: choisis, quantite, appreciation, reactions, note: note.trim() };
+    const poids = {};
+    for (const a of choisis) {
+      const texte = (grammes[a] ?? '').trim();
+      if (!texte) continue;
+      const g = lireNombre(texte);
+      if (g === null || g <= 0 || g > 1000) return setErreur(`${majuscule(a)} : écrivez un poids en grammes, par exemple 60.`);
+      poids[a] = g;
+    }
+    const donnees = { aliments: choisis, grammes: poids, appreciation, reactions, note: note.trim() };
     const decouvertes = choisis.filter((a) => !connus.has(a));
     const message = !existant && decouvertes.length ? `Nouvelle découverte : ${decouvertes.join(', ')}` : 'Repas noté';
     const res = existant ? await enregistrer(existant, { debut: heure ?? new Date(existant.debut), donnees }) : await noter('repas', { debut: heure }, donnees, message);
@@ -54,9 +59,19 @@ export function RepasSolide({ existant = null }) {
 
   return html`<${EnteteEcran} titre=${existant ? 'Modifier le repas' : 'Repas solide'} section="repas" animal="ourson" />
     <div class="pile-large">
-      ${choisis.length ? html`<div class="pile"><span class="etiquette">Au menu</span><div class="pastilles">
-        ${choisis.map((a) => html`<button type="button" class="pastille" aria-pressed="true" onClick=${() => basculer(a)} aria-label=${`Retirer ${a}`}>${majuscule(a)} ×</button>`)}
-      </div></div>` : null}
+      ${choisis.length ? html`<div class="encadre pile">
+        <span class="etiquette">Au menu · quantité mangée (facultatif)</span>
+        ${choisis.map((a) => html`<div class="rangee" key=${a}>
+          <span style="flex:1;font-weight:600">${majuscule(a)}</span>
+          <label class="champ-nombre" style="width:132px">
+            <input type="text" inputmode="decimal" autocomplete="off" aria-label=${`Grammes de ${a}`} placeholder="—"
+              value=${grammes[a] ?? ''} onInput=${(e) => { const v = e.currentTarget.value; setGrammes((x) => ({ ...x, [a]: v })); }}
+              style="min-height:48px;width:72px;padding:0 12px;border-radius:12px;border:1.5px solid var(--trait-fort);background:var(--fond-carte);font-size:20px" />
+            <span class="unite" style="min-width:auto">g</span>
+          </label>
+          <button type="button" class="bouton-rond" aria-label=${`Retirer ${a}`} onClick=${() => basculer(a)}>×</button>
+        </div>`)}
+      </div>` : null}
       <label class="champ"><span>Chercher un aliment</span>
         <input type="search" value=${recherche} onInput=${(e) => setRecherche(e.currentTarget.value)} placeholder="carotte, pomme…" /></label>
       ${r ? null : html`<${Pastilles} etiquette="Familles" valeur=${famille} onChange=${setFamille} options=${FAMILLES.map((f) => ({ valeur: f.cle, libelle: f.libelle }))} />`}
@@ -70,7 +85,6 @@ export function RepasSolide({ existant = null }) {
           <input type="text" value=${nouveau} onInput=${(e) => setNouveau(e.currentTarget.value)} onKeyDown=${(e) => e.key === 'Enter' && ajouter()} /></label>
         <button type="button" class="bouton" style="align-self:flex-end" onClick=${ajouter}>Ajouter</button>
       </div>
-      <${Pastilles} etiquette="Quantité" valeur=${quantite} onChange=${setQuantite} options=${QUANTITES} />
       <div class="champ"><span class="etiquette">A-t-${pronom(enfant)} aimé ?</span>
         <div class="rangee" style="gap:8px">
           ${APPRECIATIONS.map((a) => html`<button type="button" class="pastille" style="flex:1;flex-direction:column;min-height:88px;border-radius:20px;justify-content:center"

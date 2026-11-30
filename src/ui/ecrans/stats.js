@@ -2,6 +2,7 @@ import { html, useState } from '../../../vendor/preact-htm.js';
 import { useApp } from '../../contexte.js';
 import { statsJour, statsSemaine, statsMois } from '../../core/stats.js';
 import { cleJour, debutDuJour, formatDuree } from '../../core/temps.js';
+import { formatNombre } from '../../core/nombres.js';
 import { peutVoir, evenementsVisibles } from '../../core/droits.js';
 import { EnteteEcran } from '../composants/entete.js';
 import { Pastilles } from '../composants/pastilles.js';
@@ -54,7 +55,8 @@ export function Stats() {
         <${Ligne} libelle="Biberons" valeur=${`${s.biberons.totalMl} ml`} detail=${s.biberons.nombre ? `${s.biberons.nombre} biberon${s.biberons.nombre > 1 ? 's' : ''} · ${s.biberons.moyenneMl} ml en moyenne` : null} />
         <${Ligne} libelle="Tétées" valeur=${String(s.tetees.nombre)} detail=${s.tetees.nombre ? duree(s.tetees.minutes) : null} />
         <${Ligne} libelle="Entre deux repas" valeur=${s.intervalleMoyenMin ? duree(s.intervalleMoyenMin) : '—'} detail="en moyenne" />
-        <${Ligne} libelle="Lait tiré" valeur=${`${s.laitTireMl} ml`} />` : null}
+        <${Ligne} libelle="Lait tiré" valeur=${`${s.laitTireMl} ml`} />
+        <${Ligne} libelle="Repas solides" valeur=${String(s.solides.nombre)} detail=${s.solides.grammes ? `${formatNombre(s.solides.grammes)} g en tout` : null} />` : null}
       ${voir('sommeil') ? html`
         <${Ligne} libelle="Nuit" valeur=${duree(s.sommeil.nuitMin)} detail="la nuit qui commence ce soir-là" />
         <${Ligne} libelle="Siestes" valeur=${duree(s.sommeil.siestesMin)} />` : null}

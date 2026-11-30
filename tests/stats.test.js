@@ -113,3 +113,12 @@ test('filtrerJournal combine partie et personne', () => {
   assert.equal(filtrerJournal(evts, { section: null, auteurId: 'papy' }).length, 2);
   assert.equal(filtrerJournal(evts, {}).length, 3);
 });
+
+test('statsJour compte les repas solides et leur poids total', () => {
+  const evts = [
+    ev('repas', iso(2026, 10, 29, 12), { aliments: ['carotte', 'pomme'], grammes: { carotte: 60, pomme: 40 } }),
+    ev('repas', iso(2026, 10, 29, 19), { aliments: ['riz'], grammes: {} }),
+  ];
+  assert.deepEqual(statsJour(evts, '2026-11-29').solides, { nombre: 2, grammes: 100 });
+  assert.deepEqual(statsJour([], '2026-11-29').solides, { nombre: 0, grammes: 0 });
+});

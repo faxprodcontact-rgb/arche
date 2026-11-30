@@ -7,9 +7,11 @@ import { createClientSupabase } from './data/supabase.js';
 import { createSynchro } from './data/synchro.js';
 
 const racine = document.getElementById('app');
-const store = createStore(createLocalAdapter());
+const store = createStore(createLocalAdapter(globalThis.localStorage, new URLSearchParams(location.search).has('local') ? 'arche-essai:v1' : 'arche:v1'));
 // Carnet partagé : un client Supabase et une synchro, si la configuration est présente.
-const client = SUPABASE?.url ? createClientSupabase({ url: SUPABASE.url, cle: SUPABASE.cle }) : null;
+// « ?local » dans l'adresse : mode d'essai sans partage (développement), rien n'est envoyé à la base.
+const essaiLocal = new URLSearchParams(location.search).has('local');
+const client = SUPABASE?.url && !essaiLocal ? createClientSupabase({ url: SUPABASE.url, cle: SUPABASE.cle }) : null;
 const synchro = client ? createSynchro({ store, client }) : null;
 try {
   await store.charger();

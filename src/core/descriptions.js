@@ -25,7 +25,7 @@ export function decrire(evt, { libelleDent = (cle) => cle } = {}) {
       return { titre: `Tétée de ${minutesTetee(evt)} min`, detail: joindre(cotes.map((c, i) => (i ? c : COTE[c])).join(' puis '), d.note) };
     }
     case 'repas':
-      return { titre: `Repas : ${(d.aliments ?? []).join(', ') || 'solide'}`, detail: joindre(APPRECIATION[d.appreciation], (d.reactions ?? []).length ? `À surveiller : ${d.reactions.join(', ')}` : null, d.note) };
+      return { titre: `Repas : ${(d.aliments ?? []).map((a) => (d.grammes?.[a] ? `${a} (${formatNombre(d.grammes[a])} g)` : a)).join(', ') || 'solide'}`, detail: joindre(APPRECIATION[d.appreciation], (d.reactions ?? []).length ? `À surveiller : ${d.reactions.join(', ')}` : null, d.note) };
     case 'pot_lait':
       return { titre: `Tirage de ${d.ml} ml`, detail: joindre(LIEU[d.statut], d.note) };
     case 'sommeil':

@@ -56,6 +56,7 @@ export function statsJour(evenements, cle, maintenant = new Date()) {
     sommeil: { nuitMin: somme(nuits, (e) => minutesSommeil(e, maintenant)), siestesMin: somme(siestes, (e) => minutesSommeil(e, maintenant)) },
     couches: du('couche').length,
     laitTireMl: somme(du('pot_lait'), (e) => e.donnees?.ml ?? 0),
+    solides: { nombre: du('repas').length, grammes: somme(du('repas'), (e) => somme(Object.values(e.donnees?.grammes ?? {}), (g) => Number(g) || 0)) },
   };
 }
 
