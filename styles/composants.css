@@ -225,3 +225,35 @@ button.carte:active { transform: translateY(1px); }
 
 .barre-ajout .bouton-accueil[aria-current='page'] { background: var(--fond-creux); }
 .barre-ajout-rangee { gap: 2px; }
+
+/* ---------- Portrait du bébé (accueil) ---------- */
+.portrait { text-align: center; margin-top: var(--espace-2); }
+.portrait-scene { position: relative; height: 264px; max-width: 380px; margin: 0 auto; }
+.portrait-scene .bebe { position: absolute; left: 50%; top: 40px; width: 188px; height: auto; transform: translateX(-50%); overflow: visible; }
+.bulle-info {
+  position: absolute; z-index: 2; min-width: 84px;
+  display: grid; justify-items: center; gap: 0;
+  padding: var(--espace-2) var(--espace-3);
+  border: none; border-radius: var(--rayon-moyen);
+  background: var(--fond-carte); box-shadow: var(--ombre); color: var(--texte);
+  animation: flotte 6s ease-in-out infinite;
+}
+.bulle-etiquette { font-size: 13px; font-weight: 600; color: var(--texte-doux); }
+.bulle-valeur { font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 21px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bulle-detail { font-size: 12px; color: var(--texte-doux); }
+.bulle-age { left: 0; top: 52px; transform: rotate(-3deg); }
+.bulle-taille { right: 0; top: 44px; transform: rotate(3deg); animation-delay: -1.5s; }
+.bulle-poids { left: 4px; bottom: 16px; transform: rotate(2deg); animation-delay: -3s; }
+.bulle-dents { right: 4px; bottom: 22px; transform: rotate(-2deg); animation-delay: -4.5s; }
+.portrait-nom {
+  position: absolute; left: 0; right: 0; top: -6px; z-index: 3;
+  font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 30px;
+  color: var(--premieres-encre); animation: nom-apparait 0.35s ease-out both;
+}
+.portrait-nom span { display: block; font-family: var(--police-texte); font-size: 14px; font-weight: 600; color: var(--texte-doux); }
+.coeurs { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.coeur { position: absolute; top: 96px; animation: monte 1.6s ease-out both; }
+.portrait-perso { margin-top: calc(-1 * var(--espace-2)); }
+.nuancier { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
+.pastille-couleur { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--trait-fort); }
+.pastille-couleur[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--action); }

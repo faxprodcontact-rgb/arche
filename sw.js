@@ -1,5 +1,5 @@
 // Service worker : le réseau d'abord (les mises à jour arrivent toutes seules), le cache si pas de réseau.
-const VERSION = '1.1.2';
+const VERSION = '1.2.0';
 const CACHE = `arche-${VERSION}`;
 const DELAI_RESEAU = 4000;
 
@@ -11,6 +11,7 @@ const FICHIERS = [
   './src/config.js',
   './src/contexte.js',
   './src/core/aliments.js',
+  './src/core/bebe.js',
   './src/core/codes.js',
   './src/core/descriptions.js',
   './src/core/droits.js',
@@ -56,6 +57,7 @@ const FICHIERS = [
   './src/ui/composants/ligne-note.js',
   './src/ui/composants/menu.js',
   './src/ui/composants/pastilles.js',
+  './src/ui/composants/portrait-bebe.js',
   './src/ui/composants/toast.js',
   './src/ui/composants/zone-suppression.js',
   './src/ui/ecrans/accueil.js',
@@ -86,6 +88,7 @@ const FICHIERS = [
   './src/ui/ecrans/tirage.js',
   './src/ui/illustrations/animaux.js',
   './src/ui/illustrations/arche.js',
+  './src/ui/illustrations/bebe.js',
   './src/ui/illustrations/decor.js',
   './src/ui/illustrations/scene.js',
   './src/ui/illustrations/visages.js',

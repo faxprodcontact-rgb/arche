@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planche bébé</title>
+<link rel="stylesheet" href="../styles/tokens.css"><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/animations.css">
+<style>.grille{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}.case{background:var(--fond-carte);border-radius:16px;padding:8px;text-align:center;font-size:13px}.case svg{width:100%;height:auto}</style></head>
+<body><div id="app"></div>
+<script type="module">
+  import { html, render } from '../vendor/preact-htm.js';
+  import { Bebe } from '../src/ui/illustrations/bebe.js';
+  const A = { peau: '#f3d2bd', cheveux: '#b5793f', yeux: '#5b86a8', tenue: '#aab3e3' };
+  const B = { peau: '#9a6443', cheveux: '#2a211d', yeux: '#6a4630', tenue: '#b2d0a0' };
+  const cas = [['nouveau-ne', A, false, 'Nouveau-né'], ['petit', B, false, '3 à 5 mois'], ['assis', A, true, '6 à 11 mois (rire)'], ['debout', B, true, '1 an et plus (rire)']];
+  render(html`<div class="grille">${cas.map(([s, a, rit, l]) => html`<div class="case"><${Bebe} stade=${s} apparence=${a} rit=${rit} dents=${{ haut: 2, bas: 2 }} />${l}</div>`)}</div>`, document.getElementById('app'));
+</script></body></html>

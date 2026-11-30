@@ -37,3 +37,8 @@ test('appliquerDistant : la version la plus récente gagne, une note en attente 
   assert.equal(r.reglages.priere_du_soir, false);
   assert.equal(r.reglages.telephone_de, 'p', 'les réglages du téléphone ne bougent pas');
 });
+
+test('l\'apparence choisie pour le bébé part avec la fiche du bébé', () => {
+  const ligne = versLigne('enfants', { id: 'e', prenom: 'B', date_naissance: '2026-03-07', sexe: 'M', apparence: { peau: '#f3d2bd' }, modifie_le: t(9) });
+  assert.deepEqual(ligne.apparence, { peau: '#f3d2bd' });
+});

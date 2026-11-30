@@ -14,6 +14,7 @@ import { CartesSante } from './sante.js';
 import { CarteConsignes } from './reglages.js';
 import { CarteFete, CarteVerset, CartePriere, ComptesARebours } from '../composants/bonus.js';
 import { tempsLiturgique } from '../../core/liturgie.js';
+import { PortraitBebe } from '../composants/portrait-bebe.js';
 
 const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const CONTENU = { pipi: 'pipi', caca: 'caca', les_deux: 'pipi et caca' };
@@ -84,7 +85,7 @@ export function Accueil() {
   const liturgie = tempsLiturgique(maintenant);
   const evenements = evenementsVisibles(membre, store.evenements());
   const recents = evenements.filter((e) => maintenant - new Date(e.debut) <= JOUR && new Date(e.debut) <= maintenant);
-  return html`<${EnTete} mention=${liturgie.fete ?? liturgie.libelle} onArche=${toucherArche} />
+  return html`<${EnTete} mention=${liturgie.fete ?? liturgie.libelle} onArche=${toucherArche} avant=${html`<${PortraitBebe} />`} />
     <div class="pile-large">
       <${CarteFete} />
       <${CarteConsignes} />

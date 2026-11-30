@@ -4,7 +4,7 @@ export const CLES_PARTAGEES = ['consignes_garde', 'durees_lait', 'priere_du_soir
 const COLONNES = {
   evenements: ['id', 'enfant_id', 'type', 'debut', 'fin', 'fuseau', 'donnees', 'auteur_id', 'cree_le', 'modifie_le', 'supprime_le'],
   membres: ['id', 'nom_affiche', 'lien', 'animal', 'role', 'parties_visibles', 'peut_noter', 'retire_le', 'modifie_le'],
-  enfants: ['id', 'prenom', 'date_naissance', 'sexe', 'modifie_le'],
+  enfants: ['id', 'prenom', 'date_naissance', 'sexe', 'apparence', 'modifie_le'],
 };
 const garder = (x, cles) => Object.fromEntries(cles.map((c) => [c, x[c] ?? (c === 'parties_visibles' ? [] : c === 'peut_noter' ? false : null)]));
 

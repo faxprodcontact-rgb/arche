@@ -19,7 +19,7 @@ export function BoutonNuit() {
 }
 
 // L'en-tête de l'accueil : l'arche sur les vagues, le prénom et l'âge.
-export function EnTete({ mention = null, onArche = null }) {
+export function EnTete({ mention = null, onArche = null, avant = null }) {
   const { enfant, membre, maintenant, ouvrirMenu } = useApp();
   const age = formatAge(ageDe(enfant.date_naissance, maintenant));
   return html`<header class="entete">
@@ -30,6 +30,7 @@ export function EnTete({ mention = null, onArche = null }) {
       </button>
       <${BoutonNuit} />
     </div>
+    ${avant}
     <${ArcheSurLEau} taille=${210} onArche=${onArche} />
     <h1>${enfant.prenom}</h1>
     <p class="entete-age">${age}</p>
