@@ -28,6 +28,7 @@ export function moyennesSemaine(evenements, maintenant) {
     mlJour: moyenne((x) => x.biberons.totalMl),
     gJour: moyenne((x) => x.solides.grammes),
     sommeilMinJour: moyenne((x) => x.sommeil.nuitMin + x.sommeil.siestesMin),
+    tireJour: moyenne((x) => x.laitTireMl),
   };
 }
 
@@ -61,5 +62,53 @@ export function courbesJour(evenements, cle, maintenant = new Date()) {
   });
   const siestes = duJour('sommeil').filter((e) => !e.donnees?.nuit).map((e) => ({ minute: minute(e), duree: minutesSommeil(e, maintenant) }));
   const tetees = duJour('tetee').map((e) => ({ minute: minute(e), duree: minutesTetee(e, maintenant) }));
-  return { lait, solides, siestes, tetees };
+  let cumulTire = 0;
+  const tire = duJour('pot_lait').map((e) => {
+    cumulTire += e.donnees?.ml ?? 0;
+    return { minute: minute(e), ml: e.donnees?.ml ?? 0, cumul: cumulTire };
+  });
+  return { lait, solides, siestes, tetees, tire };
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+const heure = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const LIEUX = { frigo: 'frigo', congelateur: 'congélateur', decongele: 'décongelé', utilise: 'utilisé', jete: 'jeté' };
+
+// Les lignes d'un tableau du jour : biberons (ml), repas solides (g) ou tirages (ml), dans l'ordre de l'heure.
+export function listeJour(evenements, type, cle) {
+  return evenements
+    .filter((e) => e.type === type && !e.supprime_le && cleJour(new Date(e.debut)) === cle)
+    .sort((a, b) => (a.debut < b.debut ? -1 : 1))
+    .map((e) => {
+      const d = e.donnees ?? {};
+      if (type === 'repas') {
+        const grammes = d.grammes ?? {};
+        const quantite = Object.values(grammes).reduce((s, x) => s + (Number(x) || 0), 0);
+        const detail = (d.aliments ?? []).map((a) => (grammes[a] ? `${a} ${grammes[a]} g` : a)).join(', ');
+        return { id: e.id, heure: heure(e.debut), quantite, detail };
+      }
+      return { id: e.id, heure: heure(e.debut), quantite: d.ml ?? 0, detail: type === 'pot_lait' ? LIEUX[d.statut] ?? '' : '' };
+    });
+}
+
+// Le tableau de la semaine : un jour par ligne depuis lundi (la journée en cours à part), et la moyenne des jours terminés.
+// Le lundi, la semaine précédente entière, suivie de la journée en cours.
+export function tableauSemaine(evenements, maintenant) {
+  const aujourdhui = cleJour(maintenant);
+  const lundi = lundiDe(maintenant);
+  let jours = [];
+  for (let c = lundi; c < aujourdhui; c = decaler(c, 1)) jours.push(c);
+  const semaineDerniere = jours.length === 0;
+  if (semaineDerniere) jours = Array.from({ length: 7 }, (_, i) => decaler(lundi, i - 7));
+  const ligne = (c, enCours) => {
+    const s = statsJour(evenements, c, maintenant);
+    return { cle: c, ml: s.biberons.totalMl, g: s.solides.grammes, tire: s.laitTireMl, sommeil: { nuit: s.sommeil.nuitMin, siestes: s.sommeil.siestesMin }, enCours };
+  };
+  const terminees = jours.map((c) => ligne(c, false));
+  const moy = (f) => (terminees.length ? Math.round(terminees.reduce((t, l) => t + f(l), 0) / terminees.length) : 0);
+  return {
+    lignes: [...terminees, ligne(aujourdhui, true)],
+    moyenne: { ml: moy((l) => l.ml), g: moy((l) => l.g), tire: moy((l) => l.tire), nuit: moy((l) => l.sommeil.nuit), siestes: moy((l) => l.sommeil.siestes) },
+    semaineDerniere,
+  };
 }

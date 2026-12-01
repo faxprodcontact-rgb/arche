@@ -59,3 +59,48 @@ test('familleDuRepas : l\'aliment le plus lourd, sinon le premier', () => {
   assert.equal(familleDuRepas({ aliments: ['riz', 'carotte'], grammes: {} }), 'feculents');
   assert.equal(familleDuRepas({ aliments: ['gâteau maison'], grammes: {} }), 'autre');
 });
+
+import { listeJour, tableauSemaine } from '../src/core/journee.js';
+
+test('courbesJour : le lait tiré en courbe cumulative', () => {
+  const evts = [
+    ev('pot_lait', iso(2, 8), { ml: 120, statut: 'frigo' }),
+    ev('pot_lait', iso(2, 14), { ml: 90, statut: 'congelateur' }),
+    ev('pot_lait', iso(1, 22), { ml: 999, statut: 'frigo' }),
+  ];
+  assert.deepEqual(courbesJour(evts, '2026-12-02').tire.map((p) => [p.minute, p.cumul]), [[480, 120], [840, 210]]);
+});
+
+test('listeJour : les biberons, repas ou tirages du jour, dans l\'ordre', () => {
+  const evts = [
+    ev('biberon', iso(2, 11), { ml: 210 }),
+    ev('biberon', iso(2, 7, 30), { ml: 180 }),
+    ev('biberon', iso(1, 23), { ml: 150 }),
+    ev('repas', iso(2, 12), { aliments: ['carotte', 'pomme'], grammes: { carotte: 60, pomme: 90 } }),
+  ];
+  assert.deepEqual(listeJour(evts, 'biberon', '2026-12-02').map((l) => [l.heure, l.quantite]), [['07:30', 180], ['11:00', 210]]);
+  assert.deepEqual(listeJour(evts, 'repas', '2026-12-02').map((l) => [l.heure, l.quantite, l.detail]), [['12:00', 150, 'carotte 60 g, pomme 90 g']]);
+});
+
+test('tableauSemaine : un jour par ligne depuis lundi, la journée en cours à part, la moyenne sur les jours terminés', () => {
+  const evts = [
+    ev('biberon', new Date(2026, 10, 30, 8).toISOString(), { ml: 600 }),
+    ev('pot_lait', new Date(2026, 10, 30, 9).toISOString(), { ml: 200 }),
+    ev('biberon', iso(1, 8), { ml: 800 }),
+    ev('repas', iso(1, 12), { aliments: ['riz'], grammes: { riz: 100 } }),
+    ev('biberon', iso(2, 8), { ml: 300 }),
+    ev('sommeil', iso(1, 20), { nuit: true }, iso(2, 6)),
+    ev('sommeil', iso(1, 13), { nuit: false }, iso(1, 14, 30)),
+  ];
+  const t = tableauSemaine(evts, new Date(2026, 11, 2, 15));
+  assert.deepEqual(t.lignes.map((l) => [l.cle, l.ml, l.g, l.tire, l.enCours]), [
+    ['2026-11-30', 600, 0, 200, false], ['2026-12-01', 800, 100, 0, false], ['2026-12-02', 300, 0, 0, true]]);
+  assert.deepEqual(t.lignes[1].sommeil, { nuit: 600, siestes: 90 });
+  assert.deepEqual(t.moyenne, { ml: 700, g: 50, tire: 100, nuit: 300, siestes: 45 });
+  assert.equal(t.semaineDerniere, false);
+});
+
+test('moyennesSemaine donne aussi le lait tiré par jour', () => {
+  const evts = [ev('pot_lait', new Date(2026, 10, 30, 9).toISOString(), { ml: 200 })];
+  assert.equal(moyennesSemaine(evts, new Date(2026, 11, 2, 15)).tireJour, 100);
+});

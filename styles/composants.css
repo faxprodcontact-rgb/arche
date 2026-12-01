@@ -228,7 +228,7 @@ button.carte:active { transform: translateY(1px); }
 
 /* ---------- Portrait du bébé (accueil) ---------- */
 .portrait { text-align: center; margin-top: var(--espace-2); }
-.portrait-scene { position: relative; height: 264px; max-width: 380px; margin: 0 auto; }
+.portrait-scene { position: relative; height: 300px; max-width: 380px; margin: 0 auto; }
 .portrait-scene .bebe { position: absolute; left: 50%; top: 44px; width: 164px; height: auto; transform: translateX(-50%); overflow: visible; }
 .bulle-info {
   position: absolute; z-index: 2; min-width: 84px;
@@ -272,3 +272,23 @@ button.carte:active { transform: translateY(1px); }
 .bulle-info { max-width: 112px; padding: var(--espace-2) 10px; }
 .bulle-info .bulle-valeur { font-size: 19px; }
 .bulle-info .bulle-detail { line-height: 1.25; }
+
+.bulle-g1 { left: 0; top: 0; transform: rotate(-2deg); }
+.bulle-g2 { left: 2px; top: 102px; transform: rotate(2deg); animation-delay: -2s; }
+.bulle-g3 { left: 0; top: 204px; transform: rotate(-2deg); animation-delay: -4s; }
+.bulle-d1 { right: 0; top: 34px; transform: rotate(2deg); animation-delay: -1s; }
+.bulle-d2 { right: 2px; top: 170px; transform: rotate(-2deg); animation-delay: -3s; }
+.portrait-scene .bebe { top: 64px; }
+
+/* ---------- Tableaux (détail du jour, semaine) ---------- */
+.tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableau th { text-align: left; font-size: 13px; font-weight: 600; color: var(--texte-doux); padding: var(--espace-2) var(--espace-2); border-bottom: 1px solid var(--trait); }
+.tableau td { padding: var(--espace-3) var(--espace-2); border-bottom: 1px solid var(--trait); vertical-align: top; }
+.tableau th:not(:first-child), .tableau td:not(:first-child) { text-align: right; }
+.tableau td:not(:first-child) { white-space: nowrap; }
+.tableau td:first-child { text-align: left; }
+.tableau-note { display: block; font-size: 12px; }
+.tableau-solides td:nth-child(2) { white-space: normal; }
+.tableau tr.en-cours td { color: var(--texte-doux); }
+.tableau tfoot td { font-weight: 600; border-bottom: none; border-top: 2px solid var(--trait-fort); }
+.tableau-solides td:nth-child(2), .tableau-solides th:nth-child(2) { text-align: left; }

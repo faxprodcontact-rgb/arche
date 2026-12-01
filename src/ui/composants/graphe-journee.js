@@ -4,13 +4,14 @@ import { cleJour, formatDuree } from '../../core/temps.js';
 import { formatNombre } from '../../core/nombres.js';
 import { peutVoir, evenementsVisibles } from '../../core/droits.js';
 import { courbesJour } from '../../core/journee.js';
+import { placerEtiquettes, boiteTexte } from '../../core/etiquettes.js';
 
 const L = 340;
 const H = 214;
 const M = { g: 38, d: 38, h: 22, b: 30 };
 const LARG = L - M.g - M.d;
 const HAUT = H - M.h - M.b;
-const COULEURS = { lait: 'var(--ciel-fonce)', solides: 'var(--repas-encre)', siestes: 'var(--sommeil-encre)', tetees: 'var(--premieres-encre)', maintenant: '#d33f3f' };
+const COULEURS = { lait: 'var(--ciel-fonce)', solides: 'var(--repas-encre)', siestes: 'var(--sommeil-encre)', tire: 'var(--premieres-encre)', maintenant: '#d33f3f' };
 
 const x = (minute) => M.g + (Math.max(0, Math.min(1440, minute)) / 1440) * LARG;
 const plafond = (v, pas, min) => Math.max(min, Math.ceil(v / pas) * pas);
@@ -30,6 +31,12 @@ function Symbole({ famille, cx, cy }) {
   }
 }
 
+// Le total cumulé écrit au-dessus d'un point, avec un liseré pour rester lisible sur les courbes.
+function Etiquette({ x: ex, y, couleur, children }) {
+  return html`<text x=${ex} y=${y} font-size="10" font-weight="600" text-anchor="middle" fill=${couleur}
+    stroke="var(--fond-carte)" stroke-width="3" paint-order="stroke">${children}</text>`;
+}
+
 // Escalier cumulatif : à plat entre deux biberons, une marche à chaque biberon, jusqu'à maintenant.
 function escalier(points, y, finMinute) {
   let d = `M${x(0)} ${y(0)}`;
@@ -40,6 +47,21 @@ function escalier(points, y, finMinute) {
   }
   return `${d} H${x(finMinute)} V${y(dernier)}`;
 }
+
+// Les mêmes marches, en petites boîtes que les chiffres doivent éviter.
+function boitesEscalier(points, y, finMinute) {
+  const boites = [];
+  let avant = 0;
+  points.forEach((p, i) => {
+    const xa = x(p.minute);
+    const xb = x(points[i + 1]?.minute ?? finMinute);
+    boites.push({ g: xa - 1.5, d: xa + 1.5, h: Math.min(y(avant), y(p.cumul)), b: Math.max(y(avant), y(p.cumul)) });
+    boites.push({ g: xa, d: Math.max(xa, xb), h: y(p.cumul) - 1.5, b: y(p.cumul) + 1.5 });
+    avant = p.cumul;
+  });
+  return boites;
+}
+const autour = (cx, cy, r) => ({ g: cx - r, d: cx + r, h: cy - r, b: cy + r });
 
 // Les courbes cachées par le parent sur ce téléphone (simple confort, gardé dans le navigateur).
 const CLE_AFFICHAGE = 'arche:graphe-cache';
@@ -62,18 +84,54 @@ export function GrapheJournee() {
   const voirRepas = peutVoir(membre, 'repas');
   const voirSommeil = peutVoir(membre, 'sommeil');
   if (!voirRepas && !voirSommeil) return null;
-  const montre = { lait: voirRepas && !cachees.has('lait'), solides: voirRepas && !cachees.has('solides'), siestes: voirSommeil && !cachees.has('siestes'), tetees: voirRepas && !cachees.has('tetees') };
+  const montre = { lait: voirRepas && !cachees.has('lait'), solides: voirRepas && !cachees.has('solides'), siestes: voirSommeil && !cachees.has('siestes'), tire: voirRepas && !cachees.has('tire') };
 
   const minuteMaintenant = maintenant.getHours() * 60 + maintenant.getMinutes();
   const totalMl = c.lait.at(-1)?.cumul ?? 0;
   const totalG = c.solides.at(-1)?.cumul ?? 0;
-  const maxMl = plafond(totalMl, 200, 400);
+  const totalTire = c.tire.at(-1)?.cumul ?? 0;
+  const maxMl = plafond(Math.max(totalMl, totalTire), 200, 400);
   const maxG = plafond(totalG, 50, 100);
   const yMl = (v) => M.h + HAUT - (v / maxMl) * HAUT;
   const yG = (v) => M.h + HAUT - (v / maxG) * HAUT;
   const hSieste = (min) => Math.min(1, min / 180) * HAUT * 0.55;
   const totalSieste = c.siestes.reduce((s, p) => s + p.duree, 0);
   const fin = Math.min(1440, minuteMaintenant);
+  const dureeTexte = (min) => formatDuree(new Date(0), new Date(min * 60000));
+  const heure = `${pad(maintenant.getHours())}:${pad(maintenant.getMinutes())}`;
+  const xHeure = Math.min(L - 30, Math.max(30, x(minuteMaintenant)));
+
+  // Les chiffres : on les place en dernier, par ordre d'importance, sans qu'ils se cachent.
+  const etiquettes = [];
+  const boiteHeure = boiteTexte(xHeure, M.h - 10, heure);
+  const obstacles = [
+    { ...boiteHeure, g: boiteHeure.g - 3, d: boiteHeure.d + 3 },
+    { g: x(minuteMaintenant) - 1.5, d: x(minuteMaintenant) + 1.5, h: M.h - 8, b: M.h + HAUT },
+  ];
+  const cote = (texte) => (String(texte).length * 6 + 4) / 2 + 7;
+  if (montre.lait) {
+    obstacles.push(...boitesEscalier(c.lait, yMl, fin), ...c.lait.map((p) => autour(x(p.minute), yMl(p.cumul), 5)));
+    etiquettes.push(...c.lait.map((p) => ({ x: x(p.minute), y: yMl(p.cumul), texte: String(p.cumul), couleur: COULEURS.lait })));
+  }
+  if (montre.solides) {
+    obstacles.push(...boitesEscalier(c.solides, yG, fin), ...c.solides.flatMap((p) => [autour(x(p.minute), yG(p.cumul), 5), autour(x(p.minute), yG(p.cumul) - 11, 6.5)]));
+    etiquettes.push(...c.solides.map((p) => {
+      const texte = `${formatNombre(p.cumul)} g`;
+      return { x: x(p.minute), y: yG(p.cumul), texte, couleur: COULEURS.solides, essais: [[0, -20], [0, -31], [cote(texte), 4], [-cote(texte), 4], [0, 17]] };
+    }));
+  }
+  if (montre.tire) {
+    obstacles.push(...boitesEscalier(c.tire, yMl, fin), ...c.tire.map((p) => autour(x(p.minute), yMl(p.cumul), 5)));
+    etiquettes.push(...c.tire.map((p) => ({ x: x(p.minute), y: yMl(p.cumul), texte: String(p.cumul), couleur: COULEURS.tire })));
+  }
+  if (montre.siestes) {
+    obstacles.push(...c.siestes.map((s) => ({ g: x(s.minute) - 4, d: x(s.minute) + 4, h: M.h + HAUT - hSieste(s.duree), b: M.h + HAUT })));
+    etiquettes.push(...c.siestes.map((s) => {
+      const texte = dureeTexte(s.duree);
+      return { x: x(s.minute), y: M.h + HAUT - hSieste(s.duree), texte, couleur: COULEURS.siestes, essais: [[0, -5], [0, -16], [cote(texte) - 2, 8], [-cote(texte) + 2, 8], [0, -27]] };
+    }));
+  }
+  const placees = placerEtiquettes(etiquettes, { cadre: { g: 2, d: L - 2, h: 0, b: M.h + HAUT }, obstacles });
 
   return html`<section class="graphe-journee encadre" aria-label="La journée d'aujourd'hui">
     <div class="rangee-espacee"><h2 class="titre-section">Aujourd'hui</h2><span class="petit doux">de 0 h à 24 h</span></div>
@@ -94,11 +152,12 @@ export function GrapheJournee() {
 
       ${montre.siestes ? c.siestes.map((s) => html`<g>
         <rect x=${x(s.minute) - 4} y=${M.h + HAUT - hSieste(s.duree)} width="8" height=${hSieste(s.duree)} rx="4" fill=${COULEURS.siestes} opacity="0.85" />
-        <text x=${x(s.minute)} y=${M.h + HAUT - hSieste(s.duree) - 5} font-size="10" text-anchor="middle" fill=${COULEURS.siestes} font-weight="600"
-          stroke="var(--fond-carte)" stroke-width="3" paint-order="stroke">${formatDuree(new Date(0), new Date(s.duree * 60000))}</text>
       </g>`) : null}
 
-      ${montre.tetees ? c.tetees.map((t) => html`<path d=${`M${x(t.minute)} ${M.h + HAUT - 1} l-4 -7 h8 Z`} fill=${COULEURS.tetees} opacity="0.8" />`) : null}
+      ${montre.tire ? html`<g>
+        <path d=${escalier(c.tire, yMl, fin)} fill="none" stroke=${COULEURS.tire} stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round" />
+        ${c.tire.map((p) => html`<circle cx=${x(p.minute)} cy=${yMl(p.cumul)} r="3.5" fill="var(--fond-carte)" stroke=${COULEURS.tire} stroke-width="2" />`)}
+      </g>` : null}
       ${montre.solides ? html`<g>
         <path d=${escalier(c.solides, yG, fin)} fill="none" stroke=${COULEURS.solides} stroke-width="2.5" stroke-linejoin="round" />
         ${c.solides.map((p) => html`<g><circle cx=${x(p.minute)} cy=${yG(p.cumul)} r="3.5" fill="var(--fond-carte)" stroke=${COULEURS.solides} stroke-width="2" />
@@ -108,17 +167,18 @@ export function GrapheJournee() {
         <path d=${escalier(c.lait, yMl, fin)} fill="none" stroke=${COULEURS.lait} stroke-width="3" stroke-linejoin="round" />
         ${c.lait.map((p) => html`<circle cx=${x(p.minute)} cy=${yMl(p.cumul)} r="4" fill="var(--fond-carte)" stroke=${COULEURS.lait} stroke-width="2.5" />`)}
       </g>` : null}
+      ${placees.map((e) => html`<${Etiquette} x=${e.x} y=${e.y} couleur=${e.couleur}>${e.texte}<//>`)}
 
       <line x1=${x(minuteMaintenant)} x2=${x(minuteMaintenant)} y1=${M.h - 4} y2=${M.h + HAUT} stroke=${COULEURS.maintenant} stroke-width="2" />
       <circle cx=${x(minuteMaintenant)} cy=${M.h - 4} r="3.5" fill=${COULEURS.maintenant} />
-      <text x=${Math.min(L - 30, Math.max(30, x(minuteMaintenant)))} y=${M.h - 10} font-size="11" text-anchor="middle" fill=${COULEURS.maintenant} font-weight="600">${pad(maintenant.getHours())}:${pad(maintenant.getMinutes())}</text>
+      <text x=${xHeure} y=${M.h - 10} font-size="11" text-anchor="middle" fill=${COULEURS.maintenant} font-weight="600">${heure}</text>
     </svg>
     <div class="legende-journee" role="group" aria-label="Courbes affichées">
       ${[
         voirRepas && ['lait', `Lait ${totalMl} ml`],
         voirRepas && ['solides', `Solides ${formatNombre(totalG)} g`],
         voirSommeil && ['siestes', `Siestes ${totalSieste ? formatDuree(new Date(0), new Date(totalSieste * 60000)) : '0'}`],
-        voirRepas && ['tetees', `${c.tetees.length} tétée${c.tetees.length > 1 ? 's' : ''}`],
+        voirRepas && ['tire', `Tiré ${totalTire} ml`],
       ].filter(Boolean).map(([serie, texte]) => html`<button type="button" class="legende-bouton" aria-pressed=${montre[serie] ? 'true' : 'false'}
         aria-label=${`${montre[serie] ? 'Cacher' : 'Afficher'} : ${texte}`} onClick=${() => basculer(serie)}>
         <i style=${`background:${COULEURS[serie]}`}></i>${texte}</button>`)}
