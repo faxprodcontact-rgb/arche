@@ -1,10 +1,12 @@
 import { html, useState, useEffect } from '../../../vendor/preact-htm.js';
 import { useApp } from '../../contexte.js';
-import { ageDe } from '../../core/temps.js';
+import { ageDe, cleJour, formatDuree } from '../../core/temps.js';
+import { statsJour } from '../../core/stats.js';
+import { moyennesSemaine } from '../../core/journee.js';
 import { formatNombre } from '../../core/nombres.js';
-import { peutVoir, peutGerer } from '../../core/droits.js';
+import { peutVoir, peutGerer, evenementsVisibles } from '../../core/droits.js';
 import { etatDents } from '../../core/premieres.js';
-import { stadeBebe, mesuresRecentes, dentsVisibles, APPARENCE_PAR_DEFAUT, CHOIX_APPARENCE } from '../../core/bebe.js';
+import { stadeBebe, dentsVisibles, APPARENCE_PAR_DEFAUT, CHOIX_APPARENCE } from '../../core/bebe.js';
 import { Bebe } from '../illustrations/bebe.js';
 
 function Coeurs() {
@@ -52,14 +54,15 @@ export function PortraitBebe() {
   const evenements = store.evenements();
   const age = ageDe(enfant.date_naissance, maintenant);
   const apparence = { ...APPARENCE_PAR_DEFAUT, ...(enfant.apparence ?? {}) };
-  const mesures = mesuresRecentes(evenements);
   const dents = etatDents(evenements);
-  const voirCroissance = peutVoir(membre, 'croissance');
-  const voirDents = peutVoir(membre, 'premieres_fois');
-
-  const ans = Math.floor(age.mois / 12);
-  const valeurAge = age.mois === 0 ? `${age.jours} j` : ans >= 2 ? `${ans} ans` : `${age.mois} mois`;
-  const detailAge = age.mois === 0 ? null : ans >= 2 ? null : age.jours ? `et ${age.jours} jour${age.jours > 1 ? 's' : ''}` : 'tout rond';
+  const visibles = evenementsVisibles(membre, evenements);
+  const jour = statsJour(visibles, cleJour(maintenant), maintenant);
+  const semaine = moyennesSemaine(visibles, maintenant);
+  const voirRepas = peutVoir(membre, 'repas');
+  const voirSommeil = peutVoir(membre, 'sommeil');
+  const duree = (min) => (min ? formatDuree(new Date(0), new Date(min * 60000)) : '—');
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const detailLait = [jour.biberons.nombre ? pluriel(jour.biberons.nombre, 'biberon') : null, jour.tetees.nombre ? pluriel(jour.tetees.nombre, 'tétée') : null].filter(Boolean).join(' · ') || 'rien encore';
 
   return html`<section class="portrait" aria-label=${`Portrait de ${enfant.prenom}`}>
     <div class="portrait-scene">
@@ -67,13 +70,14 @@ export function PortraitBebe() {
       ${rit ? html`<${Coeurs} />` : null}
       <${Bebe} stade=${stadeBebe(age.mois)} apparence=${apparence} rit=${rit} dents=${dentsVisibles(new Set(dents.keys()))}
         onTete=${() => setRit(true)} nom=${enfant.prenom} />
-      <${Bulle} classe="bulle-age" etiquette="Âge" valeur=${valeurAge} detail=${detailAge} />
-      ${voirCroissance ? html`<${Bulle} classe="bulle-taille" etiquette="Taille" valeur=${mesures.taille_cm != null ? `${formatNombre(mesures.taille_cm)} cm` : '—'}
-        onClick=${() => naviguer('/croissance')} />` : null}
-      ${voirCroissance ? html`<${Bulle} classe="bulle-poids" etiquette="Poids" valeur=${mesures.poids_kg != null ? `${formatNombre(mesures.poids_kg, 2)} kg` : '—'}
-        onClick=${() => naviguer('/croissance')} />` : null}
-      ${voirDents ? html`<${Bulle} classe="bulle-dents" etiquette="Dents" valeur=${String(dents.size)} detail=${dents.size ? null : 'pas encore'}
-        onClick=${() => naviguer('/dents')} />` : null}
+      ${voirRepas ? html`<${Bulle} classe="bulle-age" etiquette="Lait du jour" valeur=${`${jour.biberons.totalMl} ml`} detail=${detailLait}
+        onClick=${() => naviguer('/stats')} />` : null}
+      ${voirRepas ? html`<${Bulle} classe="bulle-taille" etiquette="Solides du jour" valeur=${`${formatNombre(jour.solides.grammes)} g`}
+        detail=${jour.solides.nombre ? pluriel(jour.solides.nombre, 'repas').replace('repass', 'repas') : 'rien encore'} onClick=${() => naviguer('/stats')} />` : null}
+      ${voirRepas ? html`<${Bulle} classe="bulle-poids" etiquette=${semaine.semaineDerniere ? 'Sem. dernière' : 'Moy. semaine'} valeur=${`${semaine.mlJour} ml`}
+        detail=${`+ ${formatNombre(semaine.gJour)} g / jour`} onClick=${() => naviguer('/stats')} />` : null}
+      ${voirSommeil ? html`<${Bulle} classe="bulle-dents" etiquette="Sommeil moyen" valeur=${duree(semaine.sommeilMinJour)}
+        detail="par jour" onClick=${() => naviguer('/stats')} />` : null}
     </div>
     ${peutGerer(membre) ? html`<button type="button" class="bouton-lien portrait-perso" onClick=${() => setReglage(true)}>Personnaliser</button>` : null}
     ${reglage ? html`<${Personnalisation} apparence=${apparence} fille=${enfant.sexe === 'F'}

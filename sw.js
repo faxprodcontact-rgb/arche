@@ -1,5 +1,5 @@
 // Service worker : le réseau d'abord (les mises à jour arrivent toutes seules), le cache si pas de réseau.
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const CACHE = `arche-${VERSION}`;
 const DELAI_RESEAU = 4000;
 
@@ -17,6 +17,7 @@ const FICHIERS = [
   './src/core/droits.js',
   './src/core/fetes.js',
   './src/core/graphe.js',
+  './src/core/journee.js',
   './src/core/lait.js',
   './src/core/liturgie.js',
   './src/core/nombres.js',
@@ -51,6 +52,7 @@ const FICHIERS = [
   './src/ui/composants/courbe.js',
   './src/ui/composants/enregistrement.js',
   './src/ui/composants/entete.js',
+  './src/ui/composants/graphe-journee.js',
   './src/ui/composants/histogramme.js',
   './src/ui/composants/horloge.js',
   './src/ui/composants/icones.js',
