@@ -1,7 +1,7 @@
 // La journée en un coup d'œil : moyennes de la semaine et courbes du jour (de 0 h à 24 h).
 import { cleJour, debutDuJour } from './temps.js';
 import { statsJour } from './stats.js';
-import { minutesSommeil } from './sommeil.js';
+import { minutesSommeil, soireeDe } from './sommeil.js';
 import { minutesTetee } from './repas.js';
 import { ALIMENTS, normaliser } from './aliments.js';
 
@@ -111,4 +111,26 @@ export function tableauSemaine(evenements, maintenant) {
     moyenne: { ml: moy((l) => l.ml), g: moy((l) => l.g), tire: moy((l) => l.tire), nuit: moy((l) => l.sommeil.nuit), siestes: moy((l) => l.sommeil.siestes) },
     semaineDerniere,
   };
+}
+
+// Le sommeil d'une journée : la nuit qui a commencé la veille au soir, plus les siestes du jour.
+// La nuit de ce soir comptera pour demain.
+export function sommeilDuJour(evenements, cle, maintenant = new Date()) {
+  const veille = decaler(cle, -1);
+  const lignes = evenements
+    .filter((e) => e.type === 'sommeil' && !e.supprime_le)
+    .filter((e) => (e.donnees?.nuit ? soireeDe(new Date(e.debut)) === veille : cleJour(new Date(e.debut)) === cle))
+    .sort((a, b) => (a.debut < b.debut ? -1 : 1))
+    .map((e) => ({
+      id: e.id,
+      type: e.donnees?.nuit ? 'nuit' : 'sieste',
+      debut: heure(e.debut),
+      fin: e.fin ? heure(e.fin) : null,
+      minutes: minutesSommeil(e, maintenant),
+      enCours: !e.fin,
+    }));
+  const total = (type) => lignes.filter((l) => l.type === type).reduce((t, l) => t + l.minutes, 0);
+  const nuitMin = total('nuit');
+  const siestesMin = total('sieste');
+  return { nuitMin, siestesMin, totalMin: nuitMin + siestesMin, lignes };
 }

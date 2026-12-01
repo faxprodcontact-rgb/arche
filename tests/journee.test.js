@@ -104,3 +104,32 @@ test('moyennesSemaine donne aussi le lait tiré par jour', () => {
   const evts = [ev('pot_lait', new Date(2026, 10, 30, 9).toISOString(), { ml: 200 })];
   assert.equal(moyennesSemaine(evts, new Date(2026, 11, 2, 15)).tireJour, 100);
 });
+
+test('sommeilDuJour : la nuit précédente et les siestes du jour, pas la nuit de ce soir', async () => {
+  const { sommeilDuJour } = await import('../src/core/journee.js');
+  const evts = [
+    ev('sommeil', iso(1, 20, 30), { nuit: true }, iso(2, 2)), // nuit précédente, en deux morceaux
+    ev('sommeil', iso(2, 2, 20), { nuit: true }, iso(2, 6, 50)),
+    ev('sommeil', iso(2, 9, 30), { nuit: false }, iso(2, 10, 45)),
+    ev('sommeil', iso(2, 14), { nuit: false }, null), // sieste en cours
+    ev('sommeil', iso(30 - 30, 20), { nuit: true }, iso(1, 6)), // l'avant-veille : pas comptée
+    { ...ev('sommeil', iso(2, 11), { nuit: false }, iso(2, 12)), supprime_le: iso(2, 12) },
+  ];
+  const s = sommeilDuJour(evts, '2026-12-02', new Date(2026, 11, 2, 14, 40));
+  assert.equal(s.nuitMin, 330 + 270);
+  assert.equal(s.siestesMin, 75 + 40);
+  assert.equal(s.totalMin, 600 + 115);
+  assert.deepEqual(s.lignes.map((l) => [l.type, l.debut, l.fin, l.minutes, l.enCours]), [
+    ['nuit', '20:30', '02:00', 330, false],
+    ['nuit', '02:20', '06:50', 270, false],
+    ['sieste', '09:30', '10:45', 75, false],
+    ['sieste', '14:00', null, 40, true],
+  ]);
+});
+
+test('sommeilDuJour : la nuit de ce soir ne compte pas pour aujourd\'hui', async () => {
+  const { sommeilDuJour } = await import('../src/core/journee.js');
+  const s = sommeilDuJour([ev('sommeil', iso(2, 20), { nuit: true }, null)], '2026-12-02', new Date(2026, 11, 2, 22));
+  assert.equal(s.totalMin, 0);
+  assert.deepEqual(s.lignes, []);
+});

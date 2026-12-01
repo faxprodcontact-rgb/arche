@@ -259,6 +259,16 @@ button.carte:active { transform: translateY(1px); }
 .pastille-couleur[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--fond), 0 0 0 6px var(--action); }
 
 /* ---------- Graphique de la journée (accueil) ---------- */
+.graphe-nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--espace-2); }
+.graphe-titre { display: grid; justify-items: center; text-align: center; min-height: 48px; align-content: center; }
+.graphe-titre .titre-section { margin: 0; }
+.graphe-titre .bouton-lien { min-height: 32px; padding: 0 var(--espace-2); }
+.graphe-fleche {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--trait-fort); background: var(--fond-carte); color: var(--texte);
+}
+.graphe-fleche:disabled { opacity: 0.3; }
+.graphe-journee svg { touch-action: pan-y; }
 .graphe-journee svg { width: 100%; height: auto; overflow: visible; }
 .legende-journee { display: flex; flex-wrap: wrap; gap: var(--espace-2) var(--espace-4); font-size: var(--taille-petit); font-weight: 600; }
 .legende-bouton {
@@ -276,8 +286,9 @@ button.carte:active { transform: translateY(1px); }
 .bulle-g1 { left: 0; top: 0; transform: rotate(-2deg); }
 .bulle-g2 { left: 2px; top: 102px; transform: rotate(2deg); animation-delay: -2s; }
 .bulle-g3 { left: 0; top: 204px; transform: rotate(-2deg); animation-delay: -4s; }
-.bulle-d1 { right: 0; top: 34px; transform: rotate(2deg); animation-delay: -1s; }
-.bulle-d2 { right: 2px; top: 170px; transform: rotate(-2deg); animation-delay: -3s; }
+.bulle-d1 { right: 0; top: 0; transform: rotate(2deg); animation-delay: -1s; }
+.bulle-d2 { right: 2px; top: 102px; transform: rotate(-2deg); animation-delay: -3s; }
+.bulle-d3 { right: 0; top: 204px; transform: rotate(2deg); animation-delay: -5s; }
 .portrait-scene .bebe { top: 64px; }
 
 /* ---------- Tableaux (détail du jour, semaine) ---------- */

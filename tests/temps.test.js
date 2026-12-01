@@ -72,3 +72,19 @@ test('dateDuJourChoisi : midi, maintenant si c\'est aujourd\'hui avant midi, nul
   assert.equal(dateDuJourChoisi('2026-11-30', m), null);
   assert.equal(dateDuJourChoisi('', m), null);
 });
+
+test('jourDecale avance ou recule d\'un nombre de jours, même en changeant de mois', async () => {
+  const { jourDecale } = await import('../src/core/temps.js');
+  assert.equal(jourDecale('2026-12-01', -1), '2026-11-30');
+  assert.equal(jourDecale('2026-12-31', 1), '2027-01-01');
+  assert.equal(jourDecale('2026-03-29', 1), '2026-03-30'); // passage à l'heure d'été
+});
+
+test('libelleJour : aujourd\'hui, hier, puis le jour en toutes lettres', async () => {
+  const { libelleJour } = await import('../src/core/temps.js');
+  const m = new Date(2026, 11, 2, 15);
+  assert.equal(libelleJour('2026-12-02', m), "Aujourd'hui");
+  assert.equal(libelleJour('2026-12-01', m), 'Hier');
+  assert.equal(libelleJour('2026-11-30', m), 'Lundi 30 novembre');
+  assert.equal(libelleJour('2025-12-25', m), 'Jeudi 25 décembre 2025');
+});

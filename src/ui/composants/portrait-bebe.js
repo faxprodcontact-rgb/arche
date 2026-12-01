@@ -2,7 +2,7 @@ import { html, useState, useEffect } from '../../../vendor/preact-htm.js';
 import { useApp } from '../../contexte.js';
 import { ageDe, cleJour, formatDuree } from '../../core/temps.js';
 import { statsJour } from '../../core/stats.js';
-import { moyennesSemaine, listeJour, tableauSemaine } from '../../core/journee.js';
+import { moyennesSemaine, listeJour, tableauSemaine, sommeilDuJour } from '../../core/journee.js';
 import { formatNombre } from '../../core/nombres.js';
 import { peutVoir, peutGerer, evenementsVisibles } from '../../core/droits.js';
 import { etatDents } from '../../core/premieres.js';
@@ -45,6 +45,14 @@ function Tableau({ type, evenements, maintenant, onFermer }) {
     const total = liste.reduce((t, l) => t + l.quantite, 0);
     pied = type === 'solides' ? ['Total', '', `${formatNombre(total)} g`] : ['Total', `${total} ${unite}`];
     if (!liste.length) lignes = [[type === 'solides' ? 'Aucun repas solide noté depuis 0 h.' : type === 'tire' ? 'Aucun tirage noté depuis 0 h.' : 'Aucun biberon noté depuis 0 h.']];
+  } else if (type === 'sommeilJour') {
+    const s = sommeilDuJour(evenements, cle, maintenant);
+    titre = "Sommeil d'aujourd'hui";
+    tete = ['', 'De', 'À', 'Durée'];
+    lignes = s.lignes.map((l) => [l.type === 'nuit' ? 'Nuit' : 'Sieste', l.debut, l.fin ?? 'en cours', hm(l.minutes)]);
+    enCours = s.lignes.map((l) => l.enCours);
+    pied = ['Total', '', '', hm(s.totalMin)];
+    if (!lignes.length) lignes = [['Aucun sommeil noté depuis hier soir.']];
   } else {
     const t = tableauSemaine(evenements, maintenant);
     const libelle = (l) => (l.enCours ? html`${jourCourt(l.cle)}<span class="tableau-note">en cours</span>` : jourCourt(l.cle));
@@ -72,6 +80,7 @@ function Tableau({ type, evenements, maintenant, onFermer }) {
       ${pied && lignes[0]?.length > 1 ? html`<tfoot><tr>${pied.map((c) => html`<td>${c}</td>`)}</tr></tfoot>` : null}
     </table>
     ${type === 'semaine' || type === 'sommeil' ? html`<p class="petit doux">La moyenne compte seulement les jours terminés.</p>` : null}
+    ${type === 'sommeilJour' ? html`<p class="petit doux">La nuit comptée est celle d'hier soir à ce matin ; celle de ce soir comptera pour demain.</p>` : null}
     <button type="button" class="bouton" onClick=${onFermer}>Fermer</button>
   </div>`;
 }
@@ -112,6 +121,7 @@ export function PortraitBebe() {
   const visibles = evenementsVisibles(membre, evenements);
   const jour = statsJour(visibles, cleJour(maintenant), maintenant);
   const semaine = moyennesSemaine(visibles, maintenant);
+  const dodo = sommeilDuJour(visibles, cleJour(maintenant), maintenant);
   const voirRepas = peutVoir(membre, 'repas');
   const voirSommeil = peutVoir(membre, 'sommeil');
   const duree = (min) => (min ? formatDuree(new Date(0), new Date(min * 60000)) : '—');
@@ -132,7 +142,9 @@ export function PortraitBebe() {
         detail=${jour.solides.nombre ? `${jour.solides.nombre} repas` : 'rien encore'} onClick=${() => setTableau('solides')} />` : null}
       ${voirRepas ? html`<${Bulle} classe="bulle-d1" etiquette=${semaine.semaineDerniere ? 'Sem. dernière' : 'Moy. semaine'} valeur=${`${semaine.mlJour} ml`}
         detail=${`+ ${formatNombre(semaine.gJour)} g / jour`} onClick=${() => setTableau('semaine')} />` : null}
-      ${voirSommeil ? html`<${Bulle} classe="bulle-d2" etiquette="Sommeil moyen" valeur=${duree(semaine.sommeilMinJour)}
+      ${voirSommeil ? html`<${Bulle} classe="bulle-d2" etiquette="Dodo du jour" valeur=${duree(dodo.totalMin)}
+        detail=${dodo.nuitMin ? `nuit ${duree(dodo.nuitMin)}` : 'nuit non notée'} onClick=${() => setTableau('sommeilJour')} />` : null}
+      ${voirSommeil ? html`<${Bulle} classe="bulle-d3" etiquette="Sommeil moyen" valeur=${duree(semaine.sommeilMinJour)}
         detail="par jour" onClick=${() => setTableau('sommeil')} />` : null}
     </div>
     ${peutGerer(membre) ? html`<button type="button" class="bouton-lien portrait-perso" onClick=${() => setReglage(true)}>Personnaliser</button>` : null}

@@ -1,6 +1,6 @@
-import { html, useState } from '../../../vendor/preact-htm.js';
+import { html, useState, useRef } from '../../../vendor/preact-htm.js';
 import { useApp } from '../../contexte.js';
-import { cleJour, formatDuree } from '../../core/temps.js';
+import { cleJour, formatDuree, jourDecale, libelleJour } from '../../core/temps.js';
 import { formatNombre } from '../../core/nombres.js';
 import { peutVoir, evenementsVisibles } from '../../core/droits.js';
 import { courbesJour } from '../../core/journee.js';
@@ -68,10 +68,34 @@ const CLE_AFFICHAGE = 'arche:graphe-cache';
 const lireCachees = () => { try { return new Set(JSON.parse(globalThis.localStorage.getItem(CLE_AFFICHAGE) ?? '[]')); } catch { return new Set(); } };
 const garderCachees = (cachees) => { try { globalThis.localStorage.setItem(CLE_AFFICHAGE, JSON.stringify([...cachees])); } catch { /* sans importance */ } };
 
+// Flèche des boutons « jour précédent / suivant ».
+const Fleche = ({ sens }) => html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <path d=${sens < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+
 // La journée en un seul graphique : lait et solides cumulés, siestes, et un trait rouge à l'heure qu'il est.
+// Les flèches (ou un glissement du doigt sur le graphique) montrent les jours d'avant.
 export function GrapheJournee() {
-  const { store, membre, maintenant } = useApp();
-  const cle = cleJour(maintenant);
+  const { store, membre, enfant, maintenant } = useApp();
+  const [decalage, setDecalage] = useState(0);
+  const toucher = useRef(null);
+  const aujourdhui = decalage === 0;
+  const cle = jourDecale(cleJour(maintenant), decalage);
+  const peutReculer = !enfant?.date_naissance || cle > enfant.date_naissance;
+  const aller = (pas) => {
+    if (pas < 0 && !peutReculer) return;
+    if (pas > 0 && aujourdhui) return;
+    setDecalage(decalage + pas);
+  };
+  const debutGlisse = (e) => { const t = e.touches[0]; toucher.current = { x: t.clientX, y: t.clientY }; };
+  const finGlisse = (e) => {
+    const depart = toucher.current;
+    toucher.current = null;
+    if (!depart) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - depart.x;
+    const dy = t.clientY - depart.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) aller(dx > 0 ? -1 : 1);
+  };
   const [cachees, setCachees] = useState(lireCachees);
   const basculer = (serie) => {
     const suivantes = new Set(cachees);
@@ -96,7 +120,7 @@ export function GrapheJournee() {
   const yG = (v) => M.h + HAUT - (v / maxG) * HAUT;
   const hSieste = (min) => Math.min(1, min / 180) * HAUT * 0.55;
   const totalSieste = c.siestes.reduce((s, p) => s + p.duree, 0);
-  const fin = Math.min(1440, minuteMaintenant);
+  const fin = aujourdhui ? Math.min(1440, minuteMaintenant) : 1440;
   const dureeTexte = (min) => formatDuree(new Date(0), new Date(min * 60000));
   const heure = `${pad(maintenant.getHours())}:${pad(maintenant.getMinutes())}`;
   const xHeure = Math.min(L - 30, Math.max(30, x(minuteMaintenant)));
@@ -104,10 +128,11 @@ export function GrapheJournee() {
   // Les chiffres : on les place en dernier, par ordre d'importance, sans qu'ils se cachent.
   const etiquettes = [];
   const boiteHeure = boiteTexte(xHeure, M.h - 10, heure);
-  const obstacles = [
+  const obstacles = aujourdhui ? [
     { ...boiteHeure, g: boiteHeure.g - 3, d: boiteHeure.d + 3 },
     { g: x(minuteMaintenant) - 1.5, d: x(minuteMaintenant) + 1.5, h: M.h - 8, b: M.h + HAUT },
-  ];
+  ] : [];
+  const libelle = libelleJour(cle, maintenant);
   const cote = (texte) => (String(texte).length * 6 + 4) / 2 + 7;
   if (montre.lait) {
     obstacles.push(...boitesEscalier(c.lait, yMl, fin), ...c.lait.map((p) => autour(x(p.minute), yMl(p.cumul), 5)));
@@ -133,10 +158,19 @@ export function GrapheJournee() {
   }
   const placees = placerEtiquettes(etiquettes, { cadre: { g: 2, d: L - 2, h: 0, b: M.h + HAUT }, obstacles });
 
-  return html`<section class="graphe-journee encadre" aria-label="La journée d'aujourd'hui">
-    <div class="rangee-espacee"><h2 class="titre-section">Aujourd'hui</h2><span class="petit doux">de 0 h à 24 h</span></div>
-    <svg viewBox=${`0 0 ${L} ${H}`} role="img" aria-label=${`Lait ${totalMl} ml, solides ${totalG} g, siestes ${formatDuree(new Date(0), new Date(totalSieste * 60000))}`}>
-      <rect x=${x(fin)} y=${M.h} width=${x(1440) - x(fin)} height=${HAUT} fill="var(--fond-creux)" opacity="0.6" />
+  return html`<section class="graphe-journee encadre" aria-label=${`La journée : ${libelle}`}>
+    <div class="graphe-nav">
+      <button type="button" class="graphe-fleche" aria-label="Jour précédent" disabled=${!peutReculer} onClick=${() => aller(-1)}><${Fleche} sens=${-1} /></button>
+      <div class="graphe-titre">
+        <h2 class="titre-section" aria-live="polite">${libelle}</h2>
+        ${aujourdhui ? html`<span class="petit doux">de 0 h à 24 h</span>`
+          : html`<button type="button" class="bouton-lien petit" onClick=${() => setDecalage(0)}>Revenir à aujourd'hui</button>`}
+      </div>
+      <button type="button" class="graphe-fleche" aria-label="Jour suivant" disabled=${aujourdhui} onClick=${() => aller(1)}><${Fleche} sens=${1} /></button>
+    </div>
+    <svg viewBox=${`0 0 ${L} ${H}`} role="img" onTouchStart=${debutGlisse} onTouchEnd=${finGlisse}
+      aria-label=${`${libelle} : lait ${totalMl} ml, solides ${totalG} g, siestes ${formatDuree(new Date(0), new Date(totalSieste * 60000))}, lait tiré ${totalTire} ml`}>
+      ${aujourdhui ? html`<rect x=${x(fin)} y=${M.h} width=${x(1440) - x(fin)} height=${HAUT} fill="var(--fond-creux)" opacity="0.6" />` : null}
       ${[0, 0.5, 1].map((f) => html`<line x1=${M.g} x2=${L - M.d} y1=${M.h + HAUT * (1 - f)} y2=${M.h + HAUT * (1 - f)} stroke="var(--trait)" stroke-dasharray=${f ? '3 4' : null} />`)}
       ${montre.lait ? html`<g font-size="11" fill="var(--texte-doux)">
         <text x=${M.g - 6} y=${yMl(maxMl) + 4} text-anchor="end">${maxMl}</text>
@@ -169,9 +203,11 @@ export function GrapheJournee() {
       </g>` : null}
       ${placees.map((e) => html`<${Etiquette} x=${e.x} y=${e.y} couleur=${e.couleur}>${e.texte}<//>`)}
 
-      <line x1=${x(minuteMaintenant)} x2=${x(minuteMaintenant)} y1=${M.h - 4} y2=${M.h + HAUT} stroke=${COULEURS.maintenant} stroke-width="2" />
-      <circle cx=${x(minuteMaintenant)} cy=${M.h - 4} r="3.5" fill=${COULEURS.maintenant} />
-      <text x=${xHeure} y=${M.h - 10} font-size="11" text-anchor="middle" fill=${COULEURS.maintenant} font-weight="600">${heure}</text>
+      ${aujourdhui ? html`<g>
+        <line x1=${x(minuteMaintenant)} x2=${x(minuteMaintenant)} y1=${M.h - 4} y2=${M.h + HAUT} stroke=${COULEURS.maintenant} stroke-width="2" />
+        <circle cx=${x(minuteMaintenant)} cy=${M.h - 4} r="3.5" fill=${COULEURS.maintenant} />
+        <text x=${xHeure} y=${M.h - 10} font-size="11" text-anchor="middle" fill=${COULEURS.maintenant} font-weight="600">${heure}</text>
+      </g>` : null}
     </svg>
     <div class="legende-journee" role="group" aria-label="Courbes affichées">
       ${[

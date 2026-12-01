@@ -112,3 +112,22 @@ export function dateDuJourChoisi(jour, maintenant = new Date()) {
   if (!d) return null;
   return d > maintenant ? new Date(maintenant) : d;
 }
+
+// Le jour n jours avant (n < 0) ou après (n > 0) ; on compte en dates, pas en heures, pour ignorer l'heure d'été.
+export function jourDecale(cle, n) {
+  const d = debutDuJour(cle);
+  return cleJour(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}
+
+const JOURS_SEMAINE = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+// « Aujourd'hui », « Hier », sinon « Lundi 30 novembre » (avec l'année si ce n'est pas celle-ci).
+export function libelleJour(cle, maintenant) {
+  const aujourdhui = cleJour(maintenant);
+  if (cle === aujourdhui) return "Aujourd'hui";
+  if (cle === jourDecale(aujourdhui, -1)) return 'Hier';
+  const d = debutDuJour(cle);
+  const annee = d.getFullYear() === maintenant.getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${JOURS_SEMAINE[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}${annee}`;
+}
