@@ -1,5 +1,5 @@
 // Service worker : le réseau d'abord (les mises à jour arrivent toutes seules), le cache si pas de réseau.
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const CACHE = `arche-${VERSION}`;
 const DELAI_RESEAU = 4000;
 
@@ -19,7 +19,6 @@ const FICHIERS = [
   './src/core/fetes.js',
   './src/core/graphe.js',
   './src/core/journee.js',
-  './src/core/lait.js',
   './src/core/liturgie.js',
   './src/core/nombres.js',
   './src/core/nuit.js',
@@ -59,6 +58,7 @@ const FICHIERS = [
   './src/ui/composants/icones.js',
   './src/ui/composants/ligne-note.js',
   './src/ui/composants/menu.js',
+  './src/ui/composants/navigation-periode.js',
   './src/ui/composants/pastilles.js',
   './src/ui/composants/portrait-bebe.js',
   './src/ui/composants/toast.js',
@@ -80,10 +80,8 @@ const FICHIERS = [
   './src/ui/ecrans/plus.js',
   './src/ui/ecrans/premier-lancement.js',
   './src/ui/ecrans/premieres-fois.js',
-  './src/ui/ecrans/reglages-lait.js',
   './src/ui/ecrans/reglages.js',
   './src/ui/ecrans/repas-solide.js',
-  './src/ui/ecrans/reserve.js',
   './src/ui/ecrans/sante.js',
   './src/ui/ecrans/sauvegarde.js',
   './src/ui/ecrans/stats.js',

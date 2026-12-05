@@ -11,8 +11,6 @@ import { Couche } from './ui/ecrans/couche.js';
 import { Plus } from './ui/ecrans/plus.js';
 import { Note } from './ui/ecrans/note.js';
 import { Tirage } from './ui/ecrans/tirage.js';
-import { Reserve } from './ui/ecrans/reserve.js';
-import { ReglagesLait } from './ui/ecrans/reglages-lait.js';
 import { RepasSolide } from './ui/ecrans/repas-solide.js';
 import { Aliments } from './ui/ecrans/aliments.js';
 import { Sante, FormulaireSante } from './ui/ecrans/sante.js';
@@ -43,8 +41,6 @@ export const ROUTES = [
   { motif: '/plus', ecran: Plus },
   { motif: '/note/:id', ecran: Note, saisie: true },
   { motif: '/tirage', ecran: parents(Tirage), saisie: true },
-  { motif: '/reserve', ecran: Reserve, garde: voir('repas') },
-  { motif: '/reglages/lait', ecran: parents(ReglagesLait), saisie: true },
   { motif: '/repas', ecran: RepasSolide, saisie: true, garde: noter('repas') },
   { motif: '/aliments', ecran: Aliments, garde: voir('repas') },
   { motif: '/sante', ecran: Sante, garde: voir('sante') },

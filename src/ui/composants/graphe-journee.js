@@ -3,19 +3,43 @@ import { useApp } from '../../contexte.js';
 import { cleJour, formatDuree, jourDecale, libelleJour } from '../../core/temps.js';
 import { formatNombre } from '../../core/nombres.js';
 import { peutVoir, evenementsVisibles } from '../../core/droits.js';
-import { courbesJour } from '../../core/journee.js';
+import { courbesJour, nuitsJour } from '../../core/journee.js';
 import { placerEtiquettes, boiteTexte } from '../../core/etiquettes.js';
+import { NavPeriode } from './navigation-periode.js';
 
 const L = 340;
-const H = 214;
-const M = { g: 38, d: 38, h: 22, b: 30 };
+const H = 228;
+const M = { g: 38, d: 38, h: 22, b: 44 };
+const Y_NUIT = 196; // la ligne de nuit, sous l'axe
 const LARG = L - M.g - M.d;
 const HAUT = H - M.h - M.b;
-const COULEURS = { lait: 'var(--ciel-fonce)', solides: 'var(--repas-encre)', siestes: 'var(--sommeil-encre)', tire: 'var(--premieres-encre)', maintenant: '#d33f3f' };
+const COULEURS = { lait: 'var(--ciel-fonce)', solides: 'var(--repas-encre)', siestes: 'var(--sommeil-encre)', nuit: 'var(--sommeil-encre)', tire: 'var(--premieres-encre)', maintenant: '#d33f3f' };
 
 const x = (minute) => M.g + (Math.max(0, Math.min(1440, minute)) / 1440) * LARG;
 const plafond = (v, pas, min) => Math.max(min, Math.ceil(v / pas) * pas);
 const pad = (n) => String(n).padStart(2, '0');
+const hhmm = (minute) => { const m = ((Math.round(minute) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+
+// La bulle qui donne l'heure exacte d'un point touché.
+function Info({ x: cx, y: cy, texte }) {
+  const larg = texte.length * 6.3 + 16;
+  const gauche = Math.max(2, Math.min(L - 2 - larg, cx - larg / 2));
+  const haut = cy - 34 < 2 ? cy + 12 : cy - 34;
+  return html`<g class="graphe-info" aria-hidden="true" pointer-events="none">
+    <rect x=${gauche} y=${haut} width=${larg} height="22" rx="7" fill="var(--texte)" opacity="0.92" />
+    <text x=${gauche + larg / 2} y=${haut + 15} font-size="11" font-weight="700" text-anchor="middle" fill="var(--fond-carte)">${texte}</text>
+  </g>`;
+}
+
+// Une zone invisible, plus grande que le point, facile à toucher du doigt.
+function Cible({ forme = 'cercle', cx, cy, l = 0, h = 0, texte, onChoix }) {
+  const choisir = (e) => { e.stopPropagation(); onChoix({ x: cx, y: cy, texte }); };
+  const touche = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(e); } };
+  const commun = { fill: 'transparent', role: 'button', tabindex: '0', 'aria-label': texte, onClick: choisir, onKeyDown: touche, class: 'graphe-cible' };
+  return forme === 'cercle'
+    ? html`<circle cx=${cx} cy=${cy} r="13" ...${commun} />`
+    : html`<rect x=${cx - l / 2} y=${cy - h / 2} width=${l} height=${h} ...${commun} />`;
+}
 
 // Petit symbole de l'aliment principal d'un repas.
 function Symbole({ famille, cx, cy }) {
@@ -68,15 +92,13 @@ const CLE_AFFICHAGE = 'arche:graphe-cache';
 const lireCachees = () => { try { return new Set(JSON.parse(globalThis.localStorage.getItem(CLE_AFFICHAGE) ?? '[]')); } catch { return new Set(); } };
 const garderCachees = (cachees) => { try { globalThis.localStorage.setItem(CLE_AFFICHAGE, JSON.stringify([...cachees])); } catch { /* sans importance */ } };
 
-// Flèche des boutons « jour précédent / suivant ».
-const Fleche = ({ sens }) => html`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-  <path d=${sens < 0 ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
-
 // La journée en un seul graphique : lait et solides cumulés, siestes, et un trait rouge à l'heure qu'il est.
 // Les flèches (ou un glissement du doigt sur le graphique) montrent les jours d'avant.
 export function GrapheJournee() {
   const { store, membre, enfant, maintenant } = useApp();
-  const [decalage, setDecalage] = useState(0);
+  const [decalage, setDecalageBrut] = useState(0);
+  const [choix, setChoix] = useState(null);
+  const setDecalage = (d) => { setChoix(null); setDecalageBrut(d); };
   const toucher = useRef(null);
   const aujourdhui = decalage === 0;
   const cle = jourDecale(cleJour(maintenant), decalage);
@@ -108,7 +130,8 @@ export function GrapheJournee() {
   const voirRepas = peutVoir(membre, 'repas');
   const voirSommeil = peutVoir(membre, 'sommeil');
   if (!voirRepas && !voirSommeil) return null;
-  const montre = { lait: voirRepas && !cachees.has('lait'), solides: voirRepas && !cachees.has('solides'), siestes: voirSommeil && !cachees.has('siestes'), tire: voirRepas && !cachees.has('tire') };
+  const montre = { lait: voirRepas && !cachees.has('lait'), solides: voirRepas && !cachees.has('solides'), siestes: voirSommeil && !cachees.has('siestes'), nuit: voirSommeil && !cachees.has('nuit'), tire: voirRepas && !cachees.has('tire') };
+  const nuits = nuitsJour(evenements, cle, maintenant);
 
   const minuteMaintenant = maintenant.getHours() * 60 + maintenant.getMinutes();
   const totalMl = c.lait.at(-1)?.cumul ?? 0;
@@ -159,16 +182,9 @@ export function GrapheJournee() {
   const placees = placerEtiquettes(etiquettes, { cadre: { g: 2, d: L - 2, h: 0, b: M.h + HAUT }, obstacles });
 
   return html`<section class="graphe-journee encadre" aria-label=${`La journée : ${libelle}`}>
-    <div class="graphe-nav">
-      <button type="button" class="graphe-fleche" aria-label="Jour précédent" disabled=${!peutReculer} onClick=${() => aller(-1)}><${Fleche} sens=${-1} /></button>
-      <div class="graphe-titre">
-        <h2 class="titre-section" aria-live="polite">${libelle}</h2>
-        ${aujourdhui ? html`<span class="petit doux">de 0 h à 24 h</span>`
-          : html`<button type="button" class="bouton-lien petit" onClick=${() => setDecalage(0)}>Revenir à aujourd'hui</button>`}
-      </div>
-      <button type="button" class="graphe-fleche" aria-label="Jour suivant" disabled=${aujourdhui} onClick=${() => aller(1)}><${Fleche} sens=${1} /></button>
-    </div>
-    <svg viewBox=${`0 0 ${L} ${H}`} role="img" onTouchStart=${debutGlisse} onTouchEnd=${finGlisse}
+    <${NavPeriode} titre=${libelle} sousTitre="de 0 h à 24 h · touchez un point pour l'heure" peutReculer=${peutReculer} peutAvancer=${!aujourdhui}
+      onReculer=${() => aller(-1)} onAvancer=${() => aller(1)} onRevenir=${aujourdhui ? null : () => setDecalage(0)} />
+    <svg viewBox=${`0 0 ${L} ${H}`} role="img" onTouchStart=${debutGlisse} onTouchEnd=${finGlisse} onClick=${() => setChoix(null)}
       aria-label=${`${libelle} : lait ${totalMl} ml, solides ${totalG} g, siestes ${formatDuree(new Date(0), new Date(totalSieste * 60000))}, lait tiré ${totalTire} ml`}>
       ${aujourdhui ? html`<rect x=${x(fin)} y=${M.h} width=${x(1440) - x(fin)} height=${HAUT} fill="var(--fond-creux)" opacity="0.6" />` : null}
       ${[0, 0.5, 1].map((f) => html`<line x1=${M.g} x2=${L - M.d} y1=${M.h + HAUT * (1 - f)} y2=${M.h + HAUT * (1 - f)} stroke="var(--trait)" stroke-dasharray=${f ? '3 4' : null} />`)}
@@ -182,7 +198,13 @@ export function GrapheJournee() {
         <text x=${L - M.d + 6} y=${yG(maxG / 2) + 4}>${maxG / 2}</text>
         <text x=${L - M.d + 6} y=${M.h - 8} fill=${COULEURS.solides} font-weight="600">g</text>
       </g>` : null}
-      ${[0, 6, 12, 18, 24].map((h) => html`<text x=${x(h * 60)} y=${H - 10} font-size="11" text-anchor="middle" fill="var(--texte-doux)">${h} h</text>`)}
+      ${[0, 6, 12, 18, 24].map((h) => html`<text x=${x(h * 60)} y=${H - 8} font-size="11" text-anchor="middle" fill="var(--texte-doux)">${h} h</text>`)}
+      ${montre.nuit ? html`<g>
+        <text x=${M.g - 6} y=${Y_NUIT + 4} font-size="10" font-weight="700" text-anchor="end" fill=${COULEURS.nuit}>nuit</text>
+        <line x1=${x(0)} x2=${x(1440)} y1=${Y_NUIT} y2=${Y_NUIT} stroke="var(--trait)" stroke-width="6" stroke-linecap="round" />
+        ${nuits.map((n) => html`<line x1=${x(n.de)} x2=${x(n.a)} y1=${Y_NUIT} y2=${Y_NUIT} stroke=${COULEURS.nuit} stroke-width="6" stroke-linecap="round"
+          stroke-dasharray=${n.enCours ? '8 4' : null} />`)}
+      </g>` : null}
 
       ${montre.siestes ? c.siestes.map((s) => html`<g>
         <rect x=${x(s.minute) - 4} y=${M.h + HAUT - hSieste(s.duree)} width="8" height=${hSieste(s.duree)} rx="4" fill=${COULEURS.siestes} opacity="0.85" />
@@ -208,12 +230,21 @@ export function GrapheJournee() {
         <circle cx=${x(minuteMaintenant)} cy=${M.h - 4} r="3.5" fill=${COULEURS.maintenant} />
         <text x=${xHeure} y=${M.h - 10} font-size="11" text-anchor="middle" fill=${COULEURS.maintenant} font-weight="600">${heure}</text>
       </g>` : null}
+      ${montre.nuit ? nuits.map((n) => html`<${Cible} forme="rect" cx=${(x(n.de) + x(n.a)) / 2} cy=${Y_NUIT} l=${Math.max(24, x(n.a) - x(n.de))} h="20"
+        texte=${`Nuit ${n.debut} → ${n.fin ?? 'en cours'}`} onChoix=${setChoix} />`) : null}
+      ${montre.siestes ? c.siestes.map((p) => html`<${Cible} forme="rect" cx=${x(p.minute)} cy=${M.h + HAUT - hSieste(p.duree) / 2} l="22" h=${Math.max(26, hSieste(p.duree))}
+        texte=${`Sieste ${hhmm(p.minute)} → ${hhmm(p.minute + p.duree)}`} onChoix=${setChoix} />`) : null}
+      ${montre.tire ? c.tire.map((p) => html`<${Cible} cx=${x(p.minute)} cy=${yMl(p.cumul)} texte=${`${hhmm(p.minute)} · tiré ${p.ml} ml`} onChoix=${setChoix} />`) : null}
+      ${montre.solides ? c.solides.map((p) => html`<${Cible} cx=${x(p.minute)} cy=${yG(p.cumul)} texte=${`${hhmm(p.minute)} · repas ${formatNombre(p.g)} g`} onChoix=${setChoix} />`) : null}
+      ${montre.lait ? c.lait.map((p) => html`<${Cible} cx=${x(p.minute)} cy=${yMl(p.cumul)} texte=${`${hhmm(p.minute)} · biberon ${p.ml} ml`} onChoix=${setChoix} />`) : null}
+      ${choix ? html`<${Info} ...${choix} />` : null}
     </svg>
     <div class="legende-journee" role="group" aria-label="Courbes affichées">
       ${[
         voirRepas && ['lait', `Lait ${totalMl} ml`],
         voirRepas && ['solides', `Solides ${formatNombre(totalG)} g`],
         voirSommeil && ['siestes', `Siestes ${totalSieste ? formatDuree(new Date(0), new Date(totalSieste * 60000)) : '0'}`],
+        voirSommeil && ['nuit', 'Nuit'],
         voirRepas && ['tire', `Tiré ${totalTire} ml`],
       ].filter(Boolean).map(([serie, texte]) => html`<button type="button" class="legende-bouton" aria-pressed=${montre[serie] ? 'true' : 'false'}
         aria-label=${`${montre[serie] ? 'Cacher' : 'Afficher'} : ${texte}`} onClick=${() => basculer(serie)}>

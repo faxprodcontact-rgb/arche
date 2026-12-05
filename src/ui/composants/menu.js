@@ -7,7 +7,6 @@ import { Avatar } from './avatar.js';
 export const ENTREES_MENU = [
   { route: '/journal', libelle: 'Journal', animal: 'hibou', section: 'stats' },
   { route: '/stats', libelle: 'Statistiques', animal: 'hibou', section: 'stats' },
-  { route: '/reserve', libelle: 'Réserve de lait', animal: 'ecureuil', section: 'repas', voir: 'repas' },
   { route: '/aliments', libelle: 'Aliments goûtés', animal: 'ourson', section: 'repas', voir: 'repas' },
   { route: '/sante', libelle: 'Santé', animal: 'colombe', section: 'sante', voir: 'sante' },
   { route: '/croissance', libelle: 'Croissance', animal: 'girafe', section: 'croissance', voir: 'croissance' },

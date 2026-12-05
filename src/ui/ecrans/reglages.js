@@ -33,7 +33,6 @@ export function Reglages() {
       <div class="encadre" style="padding-top:4px;padding-bottom:4px">
         <${Entree} titre="Consignes de garde" detail=${reglages.consignes_garde ? 'Des consignes sont écrites' : 'Aucune consigne pour l\'instant'} route="/reglages/consignes" />
         <${Entree} titre="La famille" detail=${nbFamille ? `${nbFamille} membre${nbFamille > 1 ? 's' : ''} de la famille` : 'Ajouter papy, mamie, tonton…'} route="/famille" />
-        <${Entree} titre="Conservation du lait" detail=${reglages.durees_lait ? 'Durées choisies par les parents' : 'Durées officielles'} route="/reglages/lait" />
         <${Entree} titre="Sauvegarde" detail=${rappelSauvegarde(reglages, maintenant) ? 'À faire : pensez à vous envoyer une sauvegarde' : 'Envoyer ou récupérer une sauvegarde'} route="/sauvegarde" />
         <${Entree} titre="Le bébé et les parents" detail="Prénom, date de naissance, téléphone" route="/reglages/bebe" />
       </div>
@@ -56,7 +55,7 @@ export function Consignes() {
     <div class="pile-large">
       <p class="doux">Elles s'affichent en haut de l'accueil des personnes qui gardent le bébé.</p>
       <label class="champ"><span>Consignes</span>
-        <textarea rows="7" value=${texte} onInput=${(e) => setTexte(e.currentTarget.value)} placeholder="Biberon de 210 ml vers 16 h, doudou dans le sac, lait au frigo à utiliser d'abord…"></textarea></label>
+        <textarea rows="7" value=${texte} onInput=${(e) => setTexte(e.currentTarget.value)} placeholder="Biberon de 210 ml vers 16 h, doudou dans le sac, sieste vers 13 h…"></textarea></label>
       ${texte ? html`<button type="button" class="bouton" onClick=${() => setTexte('')}>Effacer les consignes</button>` : null}
     </div>
     <${BarreAction} libelle="Enregistrer" onClick=${enregistrer} />

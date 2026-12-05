@@ -25,7 +25,7 @@ export function CarteVerset() {
   if (!v) return null;
   return html`<section class="parchemin pile" aria-label="Le verset du jour">
     <div class="rangee-espacee"><span class="etiquette">Le verset du jour</span><${Colombe} taille=${54} vol=${false} /></div>
-    <p class="verset">« ${v.texte} »</p>
+    <p class="verset">${`«\u00a0${v.texte}\u00a0»`}</p>
     <p class="petit doux" style="text-align:right">${v.ref}</p>
   </section>`;
 }

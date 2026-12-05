@@ -131,3 +131,12 @@ export function libelleJour(cle, maintenant) {
   const annee = d.getFullYear() === maintenant.getFullYear() ? '' : ` ${d.getFullYear()}`;
   return `${JOURS_SEMAINE[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}${annee}`;
 }
+
+// « Semaine du 23 au 29 novembre » ; le mois (et l'année) seulement quand il le faut.
+export function libelleSemaine(lundi, maintenant) {
+  const a = debutDuJour(lundi);
+  const b = debutDuJour(jourDecale(lundi, 6));
+  const annee = (d) => (d.getFullYear() === maintenant.getFullYear() && a.getFullYear() === b.getFullYear() ? '' : ` ${d.getFullYear()}`);
+  const debut = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? `${a.getDate()}` : `${a.getDate()} ${MOIS[a.getMonth()]}${annee(a)}`;
+  return `Semaine du ${debut} au ${b.getDate()} ${MOIS[b.getMonth()]}${annee(b)}`;
+}

@@ -9,7 +9,6 @@ import { EnTete } from '../composants/entete.js';
 import { Carte } from '../composants/carte.js';
 import { LigneNote } from '../composants/ligne-note.js';
 import { Animal } from '../illustrations/animaux.js';
-import { CarteReserve } from './reserve.js';
 import { CartesSante } from './sante.js';
 import { CarteConsignes } from './reglages.js';
 import { CarteFete, CarteVerset, CartePriere, ComptesARebours } from '../composants/bonus.js';
@@ -89,13 +88,13 @@ export function Accueil() {
   return html`<${EnTete} mention=${liturgie.fete ?? liturgie.libelle} onArche=${toucherArche} avant=${html`<${PortraitBebe} />`} />
     <div class="pile-large">
       <${GrapheJournee} />
+      <${CarteVerset} />
       <${CarteFete} />
       <${CarteConsignes} />
       <div class="pile">
         ${peutVoir(membre, 'repas') ? html`<${CarteRepas} evenements=${evenements} />` : null}
         ${peutVoir(membre, 'sommeil') ? html`<${CarteSommeil} evenements=${evenements} />` : null}
         ${peutVoir(membre, 'couches') ? html`<${CarteCouche} evenements=${evenements} />` : null}
-        ${peutVoir(membre, 'repas') ? html`<${CarteReserve} />` : null}
         ${peutVoir(membre, 'sante') ? html`<${CartesSante} />` : null}
       </div>
       <section class="pile">
@@ -108,7 +107,6 @@ export function Accueil() {
           ? html`<div class="encadre" style="padding-top:4px;padding-bottom:4px">${recents.map((e) => html`<${LigneNote} key=${e.id} evt=${e} />`)}</div>`
           : html`<div class="vide"><${Animal} nom="ourson" taille=${72} /><p>Rien de noté pour l'instant. Touchez Biberon pour commencer.</p></div>`}
       </section>
-      <${CarteVerset} />
       <${CartePriere} />
       <${ComptesARebours} />
     </div>`;

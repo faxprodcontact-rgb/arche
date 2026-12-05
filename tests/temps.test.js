@@ -88,3 +88,11 @@ test('libelleJour : aujourd\'hui, hier, puis le jour en toutes lettres', async (
   assert.equal(libelleJour('2026-11-30', m), 'Lundi 30 novembre');
   assert.equal(libelleJour('2025-12-25', m), 'Jeudi 25 décembre 2025');
 });
+
+test('libelleSemaine : du lundi au dimanche, le mois une seule fois s\'il ne change pas', async () => {
+  const { libelleSemaine } = await import('../src/core/temps.js');
+  const m = new Date(2026, 11, 2, 15);
+  assert.equal(libelleSemaine('2026-11-23', m), 'Semaine du 23 au 29 novembre');
+  assert.equal(libelleSemaine('2026-11-30', m), 'Semaine du 30 novembre au 6 décembre');
+  assert.equal(libelleSemaine('2025-12-29', m), 'Semaine du 29 décembre 2025 au 4 janvier 2026');
+});

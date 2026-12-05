@@ -26,7 +26,10 @@ test('moyennesSemaine : sur les jours terminés depuis lundi', () => {
   assert.equal(m.semaineDerniere, false);
   assert.equal(m.mlJour, 700);
   assert.equal(m.gJour, 50);
-  assert.equal(m.sommeilMinJour, (120 + 600) / 2);
+  // Lundi : sieste de 2 h, pas de nuit la veille. Mardi : rien. La nuit de mardi soir compte pour mercredi (aujourd'hui).
+  assert.equal(m.sommeilMinJour, 60);
+  assert.equal(m.siestesMinJour, 60);
+  assert.equal(m.nuitMinJour, 0);
 });
 
 test('moyennesSemaine : le lundi, la semaine précédente', () => {
@@ -95,8 +98,9 @@ test('tableauSemaine : un jour par ligne depuis lundi, la journée en cours à p
   const t = tableauSemaine(evts, new Date(2026, 11, 2, 15));
   assert.deepEqual(t.lignes.map((l) => [l.cle, l.ml, l.g, l.tire, l.enCours]), [
     ['2026-11-30', 600, 0, 200, false], ['2026-12-01', 800, 100, 0, false], ['2026-12-02', 300, 0, 0, true]]);
-  assert.deepEqual(t.lignes[1].sommeil, { nuit: 600, siestes: 90 });
-  assert.deepEqual(t.moyenne, { ml: 700, g: 50, tire: 100, nuit: 300, siestes: 45 });
+  assert.deepEqual(t.lignes[1].sommeil, { nuit: 0, siestes: 90 });
+  assert.deepEqual(t.lignes[2].sommeil, { nuit: 600, siestes: 0 }); // la nuit de mardi soir compte pour mercredi
+  assert.deepEqual(t.moyenne, { ml: 700, g: 50, tire: 100, nuit: 0, siestes: 45 });
   assert.equal(t.semaineDerniere, false);
 });
 
@@ -132,4 +136,52 @@ test('sommeilDuJour : la nuit de ce soir ne compte pas pour aujourd\'hui', async
   const s = sommeilDuJour([ev('sommeil', iso(2, 20), { nuit: true }, null)], '2026-12-02', new Date(2026, 11, 2, 22));
   assert.equal(s.totalMin, 0);
   assert.deepEqual(s.lignes, []);
+});
+
+test('tableauSemaine : on recule d\'une semaine entière, sans jour en cours', async () => {
+  const { tableauSemaine } = await import('../src/core/journee.js');
+  const evts = [
+    ev('biberon', new Date(2026, 10, 23, 8).toISOString(), { ml: 700 }), // lundi 23/11
+    ev('biberon', new Date(2026, 10, 29, 8).toISOString(), { ml: 0 }),
+    ev('biberon', iso(2, 8), { ml: 300 }),
+  ];
+  const t = tableauSemaine(evts, new Date(2026, 11, 2, 15), { recul: 1 });
+  assert.equal(t.lignes.length, 7);
+  assert.equal(t.lignes[0].cle, '2026-11-23');
+  assert.equal(t.lignes[6].cle, '2026-11-29');
+  assert.ok(t.lignes.every((l) => !l.enCours));
+  assert.equal(t.moyenne.ml, 100);
+  assert.equal(t.lundi, '2026-11-23');
+  assert.equal(t.dimanche, '2026-11-29');
+});
+
+test('tableauSemaine : le lundi, la semaine affichée est la précédente, et reculer va encore une semaine avant', async () => {
+  const { tableauSemaine } = await import('../src/core/journee.js');
+  const lundi = new Date(2026, 10, 30, 10);
+  assert.equal(tableauSemaine([], lundi).lundi, '2026-11-23');
+  assert.equal(tableauSemaine([], lundi, { recul: 1 }).lundi, '2026-11-16');
+});
+
+test('tableauSemaine : pas de jours avant la naissance, et on ne recule pas plus loin', async () => {
+  const { tableauSemaine } = await import('../src/core/journee.js');
+  const t = tableauSemaine([ev('biberon', new Date(2026, 4, 21, 8).toISOString(), { ml: 400 })], new Date(2026, 11, 2, 15), { recul: 28, naissance: '2026-05-20' });
+  assert.equal(t.lundi, '2026-05-18');
+  assert.deepEqual(t.lignes.map((l) => l.cle), ['2026-05-20', '2026-05-21', '2026-05-22', '2026-05-23', '2026-05-24']);
+  assert.equal(t.moyenne.ml, 80);
+  assert.equal(t.peutReculer, false);
+  assert.equal(tableauSemaine([], new Date(2026, 11, 2, 15), { recul: 27, naissance: '2026-05-20' }).peutReculer, true);
+});
+
+test('nuitsJour : les morceaux de nuit vus sur la journée de 0 h à 24 h', async () => {
+  const { nuitsJour } = await import('../src/core/journee.js');
+  const evts = [
+    ev('sommeil', iso(1, 20, 30), { nuit: true }, iso(2, 6, 45)), // la nuit qui finit ce matin
+    ev('sommeil', iso(2, 13), { nuit: false }, iso(2, 15)), // une sieste : pas une nuit
+    ev('sommeil', iso(2, 20), { nuit: true }, null), // ce soir, en cours
+  ];
+  const n = nuitsJour(evts, '2026-12-02', new Date(2026, 11, 2, 22, 30));
+  assert.deepEqual(n.map((x) => [x.de, x.a, x.debut, x.fin, x.enCours]), [
+    [0, 405, '20:30', '06:45', false],
+    [1200, 1350, '20:00', null, true],
+  ]);
 });

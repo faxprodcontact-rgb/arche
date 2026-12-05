@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SECTIONS, sectionDuType, PRESETS, peutVoir, peutVoirType, peutNoter, peutModifier,
-  peutTerminerDodo, peutPrendrePot, peutGerer, evenementsVisibles, appliquerPreset, avecPeutNoter,
+  peutTerminerDodo, peutGerer, evenementsVisibles, appliquerPreset, avecPeutNoter,
 } from '../src/core/droits.js';
 
 const parent = { id: 'p', role: 'parent', parties_visibles: [], peut_noter: false };
@@ -50,13 +50,10 @@ test('la famille ne modifie que ses propres notes', () => {
   assert.equal(peutModifier(tata, { type: 'biberon', auteur_id: 't' }), false);
 });
 
-test('exceptions : terminer un dodo, prendre un pot', () => {
+test('exception : terminer un dodo', () => {
   assert.equal(peutTerminerDodo(papy, { type: 'sommeil', auteur_id: 'p', fin: null }), true);
   assert.equal(peutTerminerDodo(papy, { type: 'sommeil', auteur_id: 'p', fin: '2026-11-29T10:00:00.000Z' }), false);
   assert.equal(peutTerminerDodo(tata, { type: 'sommeil', auteur_id: 'p', fin: null }), false);
-  assert.equal(peutPrendrePot(papy), true);
-  assert.equal(peutPrendrePot(tata), false);
-  assert.equal(peutPrendrePot(parent), true);
 });
 
 test('evenementsVisibles filtre selon les parties visibles', () => {

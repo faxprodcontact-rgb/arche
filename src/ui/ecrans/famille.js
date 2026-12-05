@@ -42,7 +42,7 @@ function CodeAcces({ membre }) {
   </section>`;
 }
 
-const NOMS_SECTIONS = { repas: 'Repas (et réserve de lait)', sommeil: 'Sommeil', couches: 'Couches', sante: 'Santé', croissance: 'Croissance', premieres_fois: 'Premières fois' };
+const NOMS_SECTIONS = { repas: 'Repas', sommeil: 'Sommeil', couches: 'Couches', sante: 'Santé', croissance: 'Croissance', premieres_fois: 'Premières fois' };
 const LIENS = ['Papy', 'Mamie', 'Tonton', 'Tata', 'Parrain', 'Marraine', 'Nounou', 'Autre'];
 
 function resumeDroits(m) {

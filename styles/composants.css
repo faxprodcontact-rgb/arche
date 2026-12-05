@@ -227,24 +227,41 @@ button.carte:active { transform: translateY(1px); }
 .barre-ajout-rangee { gap: 2px; }
 
 /* ---------- Portrait du bébé (accueil) ---------- */
+/* Les moyennes au-dessus, la journée de chaque côté, le lait tiré en dessous. */
 .portrait { text-align: center; margin-top: var(--espace-2); }
-.portrait-scene { position: relative; height: 300px; max-width: 380px; margin: 0 auto; }
-.portrait-scene .bebe { position: absolute; left: 50%; top: 44px; width: 164px; height: auto; transform: translateX(-50%); overflow: visible; }
+.portrait-scene { max-width: 400px; margin: 0 auto; display: grid; gap: var(--espace-3); }
+.portrait-rangee { display: flex; justify-content: center; align-items: stretch; gap: var(--espace-3); }
+.portrait-rangee > .bulle-info { flex: 1 1 0; max-width: 180px; }
+.portrait-haut { display: grid; gap: var(--espace-2); padding: var(--espace-2) var(--espace-3) var(--espace-3); border-radius: var(--rayon-moyen); background: var(--fond-creux); }
+.portrait-rangee-titre { margin: 0; font-size: 13px; font-weight: 700; color: var(--texte-doux); }
+.portrait-milieu { display: grid; grid-template-columns: 108px minmax(0, 1fr) 108px; align-items: center; gap: var(--espace-2); }
+.portrait-cote { display: grid; gap: var(--espace-3); align-content: center; }
+.portrait-bebe { position: relative; }
+.portrait-bebe .bebe { display: block; width: 100%; max-width: 168px; height: auto; margin: 0 auto; overflow: visible; }
 .bulle-info {
-  position: absolute; z-index: 2; min-width: 84px;
-  display: grid; justify-items: center; gap: 0;
-  padding: var(--espace-2) var(--espace-3);
+  position: relative; z-index: 2;
+  display: grid; justify-items: center; align-content: center; gap: 0;
+  padding: var(--espace-2) 8px;
   border: none; border-radius: var(--rayon-moyen);
   background: var(--fond-carte); box-shadow: var(--ombre); color: var(--texte);
   animation: flotte 6s ease-in-out infinite;
 }
-.bulle-etiquette { font-size: 13px; font-weight: 600; color: var(--texte-doux); }
-.bulle-valeur { font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 21px; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.bulle-detail { font-size: 12px; color: var(--texte-doux); }
-.bulle-age { left: 0; top: 52px; transform: rotate(-3deg); }
-.bulle-taille { right: 0; top: 44px; transform: rotate(3deg); animation-delay: -1.5s; }
-.bulle-poids { left: 4px; bottom: 16px; transform: rotate(2deg); animation-delay: -3s; }
-.bulle-dents { right: 4px; bottom: 22px; transform: rotate(-2deg); animation-delay: -4.5s; }
+.bulle-moyenne { box-shadow: var(--ombre), inset 0 0 0 2px var(--trait-fort); }
+.bulle-etiquette { font-size: 13px; font-weight: 600; color: var(--texte-doux); line-height: 1.2; }
+.bulle-valeur { font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 20px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bulle-detail { font-size: 12px; color: var(--texte-doux); line-height: 1.25; }
+.bulle-total { font-size: 12px; font-weight: 600; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.bulle-sommeil { display: grid; justify-items: center; margin-top: 2px; }
+.bulle-mot { font-size: 11px; font-weight: 700; color: var(--sommeil-encre); line-height: 1.1; }
+.bulle-nuit { display: flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bulle-nuit .bulle-mot { color: var(--texte-doux); }
+.bulle-h1 { transform: rotate(-1.5deg); }
+.bulle-h2 { transform: rotate(1.5deg); animation-delay: -2s; }
+.bulle-g1 { transform: rotate(-2deg); animation-delay: -1s; }
+.bulle-g2 { transform: rotate(2deg); animation-delay: -3s; }
+.bulle-d1 { transform: rotate(2deg); animation-delay: -4s; }
+.bulle-b1 { transform: rotate(1.5deg); animation-delay: -5s; }
+.bulle-b2 { transform: rotate(-1.5deg); animation-delay: -2.5s; }
 .portrait-nom {
   position: absolute; left: 0; right: 0; top: -6px; z-index: 3;
   font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 30px;
@@ -252,7 +269,7 @@ button.carte:active { transform: translateY(1px); }
 }
 .portrait-nom span { display: block; font-family: var(--police-texte); font-size: 14px; font-weight: 600; color: var(--texte-doux); }
 .coeurs { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.coeur { position: absolute; top: 96px; animation: monte 1.6s ease-out both; }
+.coeur { position: absolute; top: 38%; animation: monte 1.6s ease-out both; }
 .portrait-perso { margin-top: calc(-1 * var(--espace-2)); }
 .nuancier { display: flex; flex-wrap: wrap; gap: var(--espace-2); }
 .pastille-couleur { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--trait-fort); }
@@ -279,17 +296,6 @@ button.carte:active { transform: translateY(1px); }
 .legende-bouton[aria-pressed='false'] { opacity: 0.5; text-decoration: line-through; border-style: dashed; }
 .legende-bouton[aria-pressed='false'] i { background: var(--trait-fort) !important; }
 .legende-journee i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
-.bulle-info { max-width: 112px; padding: var(--espace-2) 10px; }
-.bulle-info .bulle-valeur { font-size: 19px; }
-.bulle-info .bulle-detail { line-height: 1.25; }
-
-.bulle-g1 { left: 0; top: 0; transform: rotate(-2deg); }
-.bulle-g2 { left: 2px; top: 102px; transform: rotate(2deg); animation-delay: -2s; }
-.bulle-g3 { left: 0; top: 204px; transform: rotate(-2deg); animation-delay: -4s; }
-.bulle-d1 { right: 0; top: 0; transform: rotate(2deg); animation-delay: -1s; }
-.bulle-d2 { right: 2px; top: 102px; transform: rotate(-2deg); animation-delay: -3s; }
-.bulle-d3 { right: 0; top: 204px; transform: rotate(2deg); animation-delay: -5s; }
-.portrait-scene .bebe { top: 64px; }
 
 /* ---------- Tableaux (détail du jour, semaine) ---------- */
 .tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -303,3 +309,4 @@ button.carte:active { transform: translateY(1px); }
 .tableau tr.en-cours td { color: var(--texte-doux); }
 .tableau tfoot td { font-weight: 600; border-bottom: none; border-top: 2px solid var(--trait-fort); }
 .tableau-solides td:nth-child(2), .tableau-solides th:nth-child(2) { text-align: left; }
+.feuille-sur-titre { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--texte-doux); }

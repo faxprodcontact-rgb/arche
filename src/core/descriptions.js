@@ -7,7 +7,6 @@ const LAIT = { infantile: 'Lait infantile', maternel: 'Lait maternel' };
 const CONTENU = { pipi: 'pipi', caca: 'caca', les_deux: 'pipi et caca' };
 const ASPECT = { normal: 'Normal', liquide: 'Liquide', dur: 'Dur', autre: 'Autre aspect' };
 const APPRECIATION = { aime: 'A aimé', bof: 'Bof', pas_aime: "N'a pas aimé" };
-const LIEU = { frigo: 'Au frigo', congelateur: 'Au congélateur', decongele: 'Décongelé, au frigo', utilise: 'Utilisé', jete: 'Jeté' };
 const COTE = { gauche: 'Gauche', droit: 'Droit' };
 const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const joindre = (...parties) => parties.filter(Boolean).join(' · ');
@@ -27,7 +26,7 @@ export function decrire(evt, { libelleDent = (cle) => cle } = {}) {
     case 'repas':
       return { titre: `Repas : ${(d.aliments ?? []).map((a) => (d.grammes?.[a] ? `${a} (${formatNombre(d.grammes[a])} g)` : a)).join(', ') || 'solide'}`, detail: joindre(APPRECIATION[d.appreciation], (d.reactions ?? []).length ? `À surveiller : ${d.reactions.join(', ')}` : null, d.note) };
     case 'pot_lait':
-      return { titre: `Tirage de ${d.ml} ml`, detail: joindre(LIEU[d.statut], d.note) };
+      return { titre: `Tirage de ${d.ml} ml`, detail: joindre(d.note) };
     case 'sommeil':
       if (!evt.fin) return { titre: 'Dodo en cours', detail: d.nuit ? 'Nuit' : 'Sieste' };
       return { titre: `${d.nuit ? 'Nuit' : 'Sieste'} de ${formatDuree(new Date(evt.debut), new Date(evt.fin))}`, detail: d.note ?? '' };

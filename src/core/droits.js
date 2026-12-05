@@ -44,9 +44,6 @@ export function peutModifier(membre, evenement) {
 export const peutTerminerDodo = (membre, evenement) =>
   evenement.type === 'sommeil' && !evenement.fin && peutNoter(membre, 'sommeil');
 
-export const peutPrendrePot = (membre) =>
-  estParent(membre) || (Boolean(membre?.peut_noter) && peutVoir(membre, 'repas'));
-
 export const evenementsVisibles = (membre, evenements) =>
   evenements.filter((e) => peutVoirType(membre, e.type));
 

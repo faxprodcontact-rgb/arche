@@ -20,14 +20,17 @@ export function moyennesSemaine(evenements, maintenant) {
   for (let c = lundi; c < aujourdhui; c = decaler(c, 1)) jours.push(c);
   const semaineDerniere = jours.length === 0;
   if (semaineDerniere) jours = Array.from({ length: 7 }, (_, i) => decaler(lundi, i - 7));
-  const stats = jours.map((c) => statsJour(evenements, c, maintenant));
+  const stats = jours.map((c) => ({ ...statsJour(evenements, c, maintenant), dodo: sommeilDuJour(evenements, c, maintenant) }));
   const moyenne = (f) => Math.round(stats.reduce((s, x) => s + f(x), 0) / jours.length);
   return {
     jours: jours.length,
     semaineDerniere,
     mlJour: moyenne((x) => x.biberons.totalMl),
     gJour: moyenne((x) => x.solides.grammes),
-    sommeilMinJour: moyenne((x) => x.sommeil.nuitMin + x.sommeil.siestesMin),
+    // Le sommeil d'un jour : la nuit de la veille au soir + les siestes du jour (comme « Dodo du jour »).
+    sommeilMinJour: moyenne((x) => x.dodo.totalMin),
+    nuitMinJour: moyenne((x) => x.dodo.nuitMin),
+    siestesMinJour: moyenne((x) => x.dodo.siestesMin),
     tireJour: moyenne((x) => x.laitTireMl),
   };
 }
@@ -72,7 +75,6 @@ export function courbesJour(evenements, cle, maintenant = new Date()) {
 
 const pad = (n) => String(n).padStart(2, '0');
 const heure = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const LIEUX = { frigo: 'frigo', congelateur: 'congélateur', decongele: 'décongelé', utilise: 'utilisé', jete: 'jeté' };
 
 // Les lignes d'un tableau du jour : biberons (ml), repas solides (g) ou tirages (ml), dans l'ordre de l'heure.
 export function listeJour(evenements, type, cle) {
@@ -87,29 +89,35 @@ export function listeJour(evenements, type, cle) {
         const detail = (d.aliments ?? []).map((a) => (grammes[a] ? `${a} ${grammes[a]} g` : a)).join(', ');
         return { id: e.id, heure: heure(e.debut), quantite, detail };
       }
-      return { id: e.id, heure: heure(e.debut), quantite: d.ml ?? 0, detail: type === 'pot_lait' ? LIEUX[d.statut] ?? '' : '' };
+      return { id: e.id, heure: heure(e.debut), quantite: d.ml ?? 0, detail: '' };
     });
 }
 
-// Le tableau de la semaine : un jour par ligne depuis lundi (la journée en cours à part), et la moyenne des jours terminés.
-// Le lundi, la semaine précédente entière, suivie de la journée en cours.
-export function tableauSemaine(evenements, maintenant) {
+// Le tableau d'une semaine : un jour par ligne, et la moyenne des jours terminés.
+// recul 0 : la semaine en cours depuis lundi, suivie de la journée en cours (le lundi : la semaine précédente entière).
+// recul 1, 2… : les semaines entières d'avant. Les jours avant la naissance ne sont pas comptés.
+export function tableauSemaine(evenements, maintenant, { recul = 0, naissance = null } = {}) {
   const aujourdhui = cleJour(maintenant);
-  const lundi = lundiDe(maintenant);
-  let jours = [];
-  for (let c = lundi; c < aujourdhui; c = decaler(c, 1)) jours.push(c);
-  const semaineDerniere = jours.length === 0;
-  if (semaineDerniere) jours = Array.from({ length: 7 }, (_, i) => decaler(lundi, i - 7));
+  const lundiCourant = lundiDe(maintenant);
+  const semaineDerniere = lundiCourant === aujourdhui;
+  const lundi = decaler(lundiCourant, -7 * (recul + (semaineDerniere ? 1 : 0)));
+  const dimanche = decaler(lundi, 6);
+  const jours = Array.from({ length: 7 }, (_, i) => decaler(lundi, i))
+    .filter((c) => c < aujourdhui && (!naissance || c >= naissance));
   const ligne = (c, enCours) => {
     const s = statsJour(evenements, c, maintenant);
-    return { cle: c, ml: s.biberons.totalMl, g: s.solides.grammes, tire: s.laitTireMl, sommeil: { nuit: s.sommeil.nuitMin, siestes: s.sommeil.siestesMin }, enCours };
+    const dodo = sommeilDuJour(evenements, c, maintenant);
+    return { cle: c, ml: s.biberons.totalMl, g: s.solides.grammes, tire: s.laitTireMl, sommeil: { nuit: dodo.nuitMin, siestes: dodo.siestesMin }, enCours };
   };
   const terminees = jours.map((c) => ligne(c, false));
   const moy = (f) => (terminees.length ? Math.round(terminees.reduce((t, l) => t + f(l), 0) / terminees.length) : 0);
   return {
-    lignes: [...terminees, ligne(aujourdhui, true)],
+    lignes: recul === 0 ? [...terminees, ligne(aujourdhui, true)] : terminees,
     moyenne: { ml: moy((l) => l.ml), g: moy((l) => l.g), tire: moy((l) => l.tire), nuit: moy((l) => l.sommeil.nuit), siestes: moy((l) => l.sommeil.siestes) },
-    semaineDerniere,
+    semaineDerniere: recul === 0 && semaineDerniere,
+    lundi,
+    dimanche,
+    peutReculer: !naissance || lundi > naissance,
   };
 }
 
@@ -133,4 +141,22 @@ export function sommeilDuJour(evenements, cle, maintenant = new Date()) {
   const nuitMin = total('nuit');
   const siestesMin = total('sieste');
   return { nuitMin, siestesMin, totalMin: nuitMin + siestesMin, lignes };
+}
+
+// Les morceaux de nuit visibles sur une journée de 0 h à 24 h (en minutes), pour la ligne de nuit du graphique.
+export function nuitsJour(evenements, cle, maintenant = new Date()) {
+  const debutJour = debutDuJour(cle).getTime();
+  const finJour = debutDuJour(decaler(cle, 1)).getTime();
+  return evenements
+    .filter((e) => e.type === 'sommeil' && e.donnees?.nuit && !e.supprime_le)
+    .map((e) => ({ e, de: new Date(e.debut).getTime(), a: e.fin ? new Date(e.fin).getTime() : maintenant.getTime() }))
+    .filter(({ de, a }) => a > debutJour && de < finJour)
+    .sort((x, y) => x.de - y.de)
+    .map(({ e, de, a }) => ({
+      de: Math.round((Math.max(de, debutJour) - debutJour) / 60000),
+      a: Math.round((Math.min(a, finJour) - debutJour) / 60000),
+      debut: heure(e.debut),
+      fin: e.fin ? heure(e.fin) : null,
+      enCours: !e.fin,
+    }));
 }
