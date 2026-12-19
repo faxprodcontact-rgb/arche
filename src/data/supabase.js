@@ -71,6 +71,8 @@ export function createClientSupabase({ url, cle, stockage = globalThis.localStor
     oublierSession: () => stockage.removeItem(cleSession),
     lire: (table, requete = 'select=*') => appel('GET', `/rest/v1/${table}?${requete}`),
     ecrire: (table, lignes) => appel('POST', `/rest/v1/${table}`, { corps: lignes, entetes: { Prefer: 'resolution=merge-duplicates,return=minimal' } }),
+    // Mise à jour d'une ligne qui existe déjà (« filtre » ajoute des conditions, ex. modifie_le=lt.…).
+    modifier: (table, id, ligne, filtre = '') => appel('PATCH', `/rest/v1/${table}?id=eq.${encodeURIComponent(id)}${filtre}`, { corps: ligne, entetes: { Prefer: 'return=minimal' } }),
     rpc: (nom, args = {}) => appel('POST', `/rest/v1/rpc/${nom}`, { corps: args }),
   };
 }

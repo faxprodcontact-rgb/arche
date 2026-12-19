@@ -22,6 +22,15 @@ function fauxClient(serveur = { evenements: [], membres: [], enfants: [], reglag
         if (i >= 0) liste[i] = ligne; else liste.push(ligne);
       }
     },
+    // Comme la vraie base : « ajouter » une note signée par un autre est refusé, même si elle existe.
+    async modifier(table, id, ligne, filtre = '') {
+      if (panne) throw panne;
+      ecrits.push([`${table}:modifier`, [id]]);
+      const x = serveur[table].find((l) => l.id === id);
+      const avant = /modifie_le=lt\.(.+)$/.exec(filtre)?.[1];
+      if (!x || (avant && !(Date.parse(x.modifie_le) < Date.parse(decodeURIComponent(avant))))) return;
+      Object.assign(x, ligne, { recu_le: new Date().toISOString() });
+    },
     async lire(table, requete) {
       if (panne) throw panne;
       const limite = Number(/limit=(\d+)/.exec(requete)?.[1] ?? 1e9);
@@ -91,4 +100,55 @@ test('une note part toute seule peu après sa saisie', async () => {
   await store.ajouterEvenement('couche', { debut: new Date() }, 'p');
   await new Promise((r) => setTimeout(r, 80));
   assert.equal(client.serveur.evenements.length, 1);
+});
+
+function clientAvecRegles(serveur, moi) {
+  const c = fauxClient(serveur);
+  const ecrire = c.ecrire;
+  c.ecrire = async (table, lignes) => {
+    if (table === 'evenements' && lignes.some((l) => l.auteur_id !== moi)) throw new ErreurServeur('new row violates row-level security policy for table "evenements"', 403);
+    return ecrire(table, lignes);
+  };
+  return c;
+}
+const biberonDe = (id, auteur, ml, quand) => ({ id, enfant_id: null, type: 'biberon', debut: quand, fin: null, fuseau: 'Europe/Paris', donnees: { ml }, auteur_id: auteur, cree_le: quand, modifie_le: quand, supprime_le: null, recu_le: quand });
+
+test('la maman corrige le biberon noté par le papa : la correction arrive dans la base', async () => {
+  const quand = new Date(Date.now() - 3600000).toISOString();
+  const client = clientAvecRegles({ enfants: [], membres: [], reglages: [], evenements: [biberonDe('b1', 'papa', 150, quand)] }, 'maman');
+  const { store, synchro, stockage } = await monter(client);
+  stockage.setItem('arche:membre', 'maman');
+  await synchro.synchroniser();
+  await store.modifierEvenement('b1', { donnees: { ml: 210 } });
+  await store.ajouterEvenement('couche', { debut: new Date() }, 'maman');
+  await synchro.synchroniser();
+  assert.equal(synchro.enAttente(), 0);
+  assert.equal(client.serveur.evenements.find((e) => e.id === 'b1').donnees.ml, 210);
+  assert.equal(client.serveur.evenements.find((e) => e.id === 'b1').auteur_id, 'papa');
+  assert.equal(client.serveur.evenements.length, 2, 'la couche de la maman est partie aussi');
+});
+
+test('une correction ne remplace jamais une version plus récente venue d\'un autre téléphone', async () => {
+  const quand = new Date(Date.now() - 3600000).toISOString();
+  const client = clientAvecRegles({ enfants: [], membres: [], reglages: [], evenements: [biberonDe('b1', 'papa', 150, quand)] }, 'maman');
+  const { store, synchro, stockage } = await monter(client);
+  stockage.setItem('arche:membre', 'maman');
+  await synchro.synchroniser();
+  await store.modifierEvenement('b1', { donnees: { ml: 210 } });
+  Object.assign(client.serveur.evenements[0], { donnees: { ml: 180 }, modifie_le: new Date(Date.now() + 60000).toISOString() });
+  await synchro.pousser();
+  assert.equal(client.serveur.evenements[0].donnees.ml, 180);
+});
+
+test('réparation : une ancienne correction restée sur le téléphone repart une fois', async () => {
+  const vieux = new Date(Date.now() - 7200000).toISOString();
+  const recent = new Date(Date.now() - 3600000).toISOString();
+  const client = clientAvecRegles({ enfants: [], membres: [], reglages: [], evenements: [biberonDe('b1', 'papa', 150, vieux)] }, 'maman');
+  const { store, synchro, stockage } = await monter(client);
+  stockage.setItem('arche:membre', 'maman');
+  stockage.setItem('arche:dernier-recu', new Date().toISOString());
+  await store.remplacerTout({ evenements: [{ ...biberonDe('b1', 'papa', 210, vieux), modifie_le: recent }] });
+  await synchro.synchroniser();
+  assert.equal(client.serveur.evenements[0].donnees.ml, 210);
+  assert.ok(stockage.getItem('arche:reparation-1'));
 });

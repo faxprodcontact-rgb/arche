@@ -37,21 +37,68 @@ export function createSynchro({ store, client, stockage = globalThis.localStorag
     return d[table].filter((x) => ids.includes(x.id));
   }
 
+  const refuse = (table, err) => {
+    if (err instanceof ErreurReseau) throw err;
+    // Refus des règles d'accès (ou donnée invalide) : on ne réessaie pas indéfiniment.
+    console.warn(`Synchro : ${table} refusé par la base`, err.message);
+  };
+  // Une note déjà dans la base est mise à jour, sans passer par « ajouter » : la base refuse
+  // qu'on « ajoute » une note signée par quelqu'un d'autre, même quand elle existe déjà
+  // (ex. une maman qui corrige le biberon noté par le papa). La mise à jour n'écrase jamais
+  // une version plus récente venue d'un autre téléphone.
+  const mettreAJour = (table, ligne) => client.modifier(table, ligne.id, ligne,
+    ligne.modifie_le ? `&modifie_le=lt.${encodeURIComponent(ligne.modifie_le)}` : '');
+
+  async function envoyerEvenements(lignes) {
+    const moi = stockage.getItem('arche:membre') ?? store.etat().reglages?.telephone_de ?? null;
+    const miennes = lignes.filter((l) => !moi || !l.auteur_id || l.auteur_id === moi);
+    const autres = lignes.filter((l) => !miennes.includes(l));
+    if (miennes.length) {
+      try {
+        await client.ecrire('evenements', miennes);
+      } catch (err) {
+        if (err instanceof ErreurReseau) throw err;
+        // Une seule note refusée ne doit pas faire tomber les autres : on les reprend une par une.
+        for (const l of miennes) {
+          try { await client.ecrire('evenements', [l]); } catch (e) {
+            if (e instanceof ErreurReseau) throw e;
+            try { await mettreAJour('evenements', l); } catch (e2) { refuse('evenements', e2); }
+          }
+        }
+      }
+    }
+    for (const l of autres) {
+      try { await mettreAJour('evenements', l); } catch (err) { refuse('evenements', err); }
+    }
+  }
+
   async function pousser() {
     for (const table of ORDRE) {
       const enregistrements = enregistrementsDe(table);
       const cles = [...file].filter((c) => c.startsWith(`${table}:`));
       if (!cles.length) continue;
-      try {
-        if (enregistrements.length) await client.ecrire(table, enregistrements.map((x) => versLigne(table, x)));
-      } catch (err) {
-        if (err instanceof ErreurReseau) throw err;
-        // Refus des règles d'accès (ou donnée invalide) : on ne réessaie pas indéfiniment.
-        console.warn(`Synchro : ${table} refusé par la base`, err.message);
+      const lignes = enregistrements.map((x) => versLigne(table, x));
+      if (lignes.length) {
+        if (table === 'evenements') await envoyerEvenements(lignes);
+        else try { await client.ecrire(table, lignes); } catch (err) { refuse(table, err); }
       }
       for (const c of cles) file.delete(c);
       garderFile();
     }
+  }
+
+  // Réparation, une seule fois par téléphone : les corrections refusées avant ce correctif
+  // sont restées sur ce téléphone. On compare avec la base et on renvoie ce qui est plus récent ici.
+  async function reparer() {
+    if (stockage.getItem('arche:reparation-1')) return;
+    const distants = await lireTout('evenements', 'select=id,modifie_le&order=id.asc');
+    const quand = new Map(distants.map((d) => [d.id, Date.parse(d.modifie_le ?? '') || 0]));
+    for (const e of store.etat().evenements) {
+      const distant = quand.get(e.id);
+      if (distant !== undefined && (Date.parse(e.modifie_le ?? '') || 0) > distant) file.add(`evenements:${e.id}`);
+    }
+    garderFile();
+    stockage.setItem('arche:reparation-1', new Date().toISOString());
   }
 
   async function lireTout(table, requete) {
@@ -81,6 +128,7 @@ export function createSynchro({ store, client, stockage = globalThis.localStorag
     if (enCours) return enCours;
     enCours = (async () => {
       try {
+        await reparer().catch((err) => { if (err instanceof ErreurReseau) throw err; console.warn('Synchro : réparation', err.message); });
         await pousser();
         await tirer();
         etat = 'ok';

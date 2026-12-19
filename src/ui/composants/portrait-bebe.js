@@ -138,7 +138,7 @@ function Personnalisation({ apparence, onChange, onFermer, fille }) {
   </div>`;
 }
 
-// Le portrait du bébé en haut de l'accueil : les moyennes au-dessus, la journée de chaque côté, le lait tiré en dessous.
+// Le portrait du bébé en haut de l'accueil : les moyennes au-dessus, la journée de chaque côté.
 // Il grandit avec l'âge et rit quand on touche sa tête.
 export function PortraitBebe() {
   const { store, enfant, membre, maintenant, naviguer, executer } = useApp();
@@ -178,6 +178,11 @@ export function PortraitBebe() {
           ${voirSommeil ? html`<${Bulle} classe="bulle-moyenne bulle-h2" etiquette="Sommeil moyen" onClick=${ouvrir('sommeil')}>
             <${DetailSommeil} total=${hm(semaine.sommeilMinJour)} siestes=${hm(semaine.siestesMinJour)} nuit=${hm(semaine.nuitMinJour)} parJour=${true} /><//>` : null}
         </div>
+        ${voirRepas ? html`<div class="portrait-rangee">
+          <${Bulle} classe="bulle-moyenne bulle-h3" etiquette="Lait tiré" onClick=${ouvrir('tireSemaine')}>
+            <span class="bulle-valeur">${semaine.tireJour} ml</span>
+            <span class="bulle-detail">tiré / jour</span><//>
+        </div>` : null}
       </div>` : null}
       <div class="portrait-milieu">
         <div class="portrait-cote">
@@ -197,16 +202,11 @@ export function PortraitBebe() {
         <div class="portrait-cote">
           ${voirSommeil ? html`<${Bulle} classe="bulle-d1" etiquette="Dodo du jour" onClick=${ouvrir('sommeilJour')}>
             <${DetailSommeil} total=${hm(dodo.totalMin)} siestes=${hm(dodo.siestesMin)} nuit=${hm(dodo.nuitMin)} /><//>` : null}
+          ${voirRepas ? html`<${Bulle} classe="bulle-d2" etiquette="Tiré du jour" onClick=${ouvrir('tire')}>
+            <span class="bulle-valeur">${jour.laitTireMl} ml</span>
+            <span class="bulle-detail">${nbTirages ? pluriel(nbTirages, 'tirage') : 'rien encore'}</span><//>` : null}
         </div>
       </div>
-      ${voirRepas ? html`<div class="portrait-rangee portrait-bas">
-        <${Bulle} classe="bulle-b1" etiquette="Lait tiré" onClick=${ouvrir('tire')}>
-          <span class="bulle-valeur">${jour.laitTireMl} ml</span>
-          <span class="bulle-detail">${nbTirages ? `aujourd'hui, ${pluriel(nbTirages, 'tirage')}` : "rien aujourd'hui"}</span><//>
-        <${Bulle} classe="bulle-moyenne bulle-b2" etiquette="Tiré, moyenne" onClick=${ouvrir('tireSemaine')}>
-          <span class="bulle-valeur">${semaine.tireJour} ml</span>
-          <span class="bulle-detail">par jour, ${semaine.semaineDerniere ? 'sem. dernière' : 'cette semaine'}</span><//>
-      </div>` : null}
     </div>
     ${peutGerer(membre) ? html`<button type="button" class="bouton-lien portrait-perso" onClick=${() => setReglage(true)}>Personnaliser</button>` : null}
     ${tableau ? html`<${Tableau} type=${tableau} evenements=${visibles} maintenant=${maintenant} naissance=${enfant.date_naissance} onFermer=${() => setTableau(null)} />` : null}

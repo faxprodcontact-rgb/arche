@@ -22,7 +22,9 @@ export function versLigne(table, x) {
 }
 
 const sansColonnesServeur = ({ recu_le, ...reste }) => reste; // eslint-disable-line no-unused-vars
-const plusRecentOuEgal = (distant, local) => !local || (distant.modifie_le ?? '') >= (local.modifie_le ?? '');
+// Les heures de la base (« +00:00 ») et du téléphone (« Z ») ne s'écrivent pas pareil : on compare les instants.
+const instant = (x) => Date.parse(x?.modifie_le ?? '') || 0;
+const plusRecentOuEgal = (distant, local) => !local || instant(distant) >= instant(local);
 
 function fusionnerListe(locaux, distants, table, enAttente) {
   const parId = new Map(locaux.map((x) => [x.id, x]));

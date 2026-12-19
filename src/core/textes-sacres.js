@@ -1,5 +1,6 @@
 // Textes recopiés depuis leurs sources publiées (champ « source »), vérifiés le 29/11/2026.
-// Versets : Bible Crampon 1923 (domaine public), fr.wikisource.org.
+// Versets : Bible Crampon 1923 (domaine public), fr.wikisource.org. Le nom divin « Yahweh » y est rendu
+// par « le Seigneur », comme dans les Bibles catholiques actuelles et à la messe.
 // Prières : textes liturgiques français publiés par l'Église catholique.
 export const VERSETS = [
  {
@@ -64,19 +65,19 @@ export const VERSETS = [
  },
  {
   "ref": "Nb 6, 24-26",
-  "texte": "Que Yahweh te bénisse et te garde ! Que Yahweh fasse luire sa face sur toi, et qu’il t’accorde sa grâce ! Que Yahweh lève sa face vers toi, et qu’il te donne la paix !",
+  "texte": "Que le Seigneur te bénisse et te garde ! Que le Seigneur fasse luire sa face sur toi, et qu’il t’accorde sa grâce ! Que le Seigneur lève sa face vers toi, et qu’il te donne la paix !",
   "theme": "benediction",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Nombres"
  },
  {
   "ref": "Dt 31, 8",
-  "texte": "Car c’est Yahweh qui marchera devant toi, lui qui sera avec toi ; il ne te délaissera point et ne t’abandonnera point ; sois sans crainte et sans peur.",
+  "texte": "Car c’est le Seigneur qui marchera devant toi, lui qui sera avec toi ; il ne te délaissera point et ne t’abandonnera point ; sois sans crainte et sans peur.",
   "theme": "confiance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Deut%C3%A9ronome"
  },
  {
   "ref": "Dt 33, 12",
-  "texte": "Bien-aimé de Yahweh, il habitera en sécurité auprès de lui. Yahweh le protège continuellement, entre ses épaules il repose.",
+  "texte": "Bien-aimé du Seigneur, il habitera en sécurité auprès de lui. Le Seigneur le protège continuellement, entre ses épaules il repose.",
   "theme": "protection",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Deut%C3%A9ronome"
  },
@@ -88,7 +89,7 @@ export const VERSETS = [
  },
  {
   "ref": "1 S 1, 27",
-  "texte": "C’est pour cet enfant que je priais, et Yahweh m’a accordé la demande que je lui avais faite.",
+  "texte": "C’est pour cet enfant que je priais, et le Seigneur m’a accordé la demande que je lui avais faite.",
   "theme": "enfance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/1_Samuel"
  },
@@ -100,13 +101,13 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 3, 6",
-  "texte": "Je me suis couché et me suis endormi ; je me suis réveillé, car Yahweh est mon soutien.",
+  "texte": "Je me suis couché et me suis endormi ; je me suis réveillé, car le Seigneur est mon soutien.",
   "theme": "paix",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
  {
   "ref": "Ps 4, 9",
-  "texte": "En paix je me coucherai et je m’endormirai aussitôt ; car toi, Yahweh, toi seul, tu me fais habiter dans la sécurité.",
+  "texte": "En paix je me coucherai et je m’endormirai aussitôt ; car toi, Seigneur, toi seul, tu me fais habiter dans la sécurité.",
   "theme": "paix",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
@@ -124,7 +125,7 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 23, 1",
-  "texte": "Yahweh est mon pasteur ; je ne manquerai de rien.",
+  "texte": "Le Seigneur est mon pasteur ; je ne manquerai de rien.",
   "theme": "confiance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
@@ -136,19 +137,19 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 23, 6",
-  "texte": "Oui, le bonheur et la grâce m’accompagneront, tous les jours de ma vie, et j’habiterai dans la maison de Yahweh, pour de longs jours.",
+  "texte": "Oui, le bonheur et la grâce m’accompagneront, tous les jours de ma vie, et j’habiterai dans la maison du Seigneur, pour de longs jours.",
   "theme": "benediction",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
  {
   "ref": "Ps 27, 1",
-  "texte": "Yahweh est ma lumière et mon salut : qui craindrais-je ? Yahweh est le rempart de ma vie : de qui aurais-je peur ?",
+  "texte": "Le Seigneur est ma lumière et mon salut : qui craindrais-je ? Le Seigneur est le rempart de ma vie : de qui aurais-je peur ?",
   "theme": "lumiere",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
  {
   "ref": "Ps 29, 11",
-  "texte": "Yahweh donnera la force à son peuple ; Yahweh bénira son peuple en lui donnant la paix.",
+  "texte": "Le Seigneur donnera la force à son peuple ; le Seigneur bénira son peuple en lui donnant la paix.",
   "theme": "benediction",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_1"
  },
@@ -160,7 +161,7 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 84, 4",
-  "texte": "Le passereau même trouve une demeure, et l’hirondelle un nid où elle repose ses petits : Tes autels, Yahweh des armées, mon roi et mon Dieu !",
+  "texte": "Le passereau même trouve une demeure, et l’hirondelle un nid où elle repose ses petits : Tes autels, Seigneur des armées, mon roi et mon Dieu !",
   "theme": "creation",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_3"
  },
@@ -178,25 +179,25 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 103, 13",
-  "texte": "Comme un père a compassion de ses enfants, Yahweh a compassion de ceux qui le craignent.",
+  "texte": "Comme un père a compassion de ses enfants, le Seigneur a compassion de ceux qui le craignent.",
   "theme": "amour",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_4"
  },
  {
   "ref": "Ps 104, 24",
-  "texte": "Que tes œuvres sont nombreuses, Yahweh ! Tu les as toutes faites avec sagesse ; La terre est remplie de tes biens.",
+  "texte": "Que tes œuvres sont nombreuses, Seigneur ! Tu les as toutes faites avec sagesse ; La terre est remplie de tes biens.",
   "theme": "creation",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_4"
  },
  {
   "ref": "Ps 115, 14-15",
-  "texte": "Que Yahweh multiplie sur vous ses faveurs, sur vous et sur vos enfants ! Soyez bénis de Yahweh, qui a fait les cieux et la terre !",
+  "texte": "Que le Seigneur multiplie sur vous ses faveurs, sur vous et sur vos enfants ! Soyez bénis du Seigneur, qui a fait les cieux et la terre !",
   "theme": "benediction",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_5"
  },
  {
   "ref": "Ps 118, 24",
-  "texte": "Voici le jour que Yahweh a fait ; livrons-nous à l’allégresse et à la joie.",
+  "texte": "Voici le jour que le Seigneur a fait ; livrons-nous à l’allégresse et à la joie.",
   "theme": "joie",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_5"
  },
@@ -208,13 +209,13 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 121, 7-8",
-  "texte": "Yahweh te gardera de tout mal, il gardera ton âme : Yahweh gardera ton départ et ton arrivée maintenant et à jamais.",
+  "texte": "Le Seigneur te gardera de tout mal, il gardera ton âme : le Seigneur gardera ton départ et ton arrivée maintenant et à jamais.",
   "theme": "protection",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_5"
  },
  {
   "ref": "Ps 127, 3",
-  "texte": "Voici, c’est un héritage de Yahweh, que les enfants ; une récompense, que les fruits d’un sein fécond.",
+  "texte": "Voici, c’est un héritage du Seigneur, que les enfants ; une récompense, que les fruits d’un sein fécond.",
   "theme": "enfance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_5"
  },
@@ -256,13 +257,13 @@ export const VERSETS = [
  },
  {
   "ref": "Ps 150, 6",
-  "texte": "Que tout ce qui respire loue Yahweh ! Alleluia.",
+  "texte": "Que tout ce qui respire loue le Seigneur ! Alleluia.",
   "theme": "joie",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Psaumes_5"
  },
  {
   "ref": "Pr 3, 5",
-  "texte": "Confie-toi de tout ton cœur en Yahweh, et ne t’appuie pas sur ta propre intelligence.",
+  "texte": "Confie-toi de tout ton cœur dans le Seigneur, et ne t’appuie pas sur ta propre intelligence.",
   "theme": "confiance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Proverbes"
  },
@@ -364,7 +365,7 @@ export const VERSETS = [
  },
  {
   "ref": "Is 54, 13",
-  "texte": "Tous tes fils seront disciples de Yahweh, tes fils jouiront d’une grande paix.",
+  "texte": "Tous tes fils seront disciples du Seigneur, tes fils jouiront d’une grande paix.",
   "theme": "enfance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Isa%C3%AFe"
  },
@@ -382,7 +383,7 @@ export const VERSETS = [
  },
  {
   "ref": "Jr 29, 11",
-  "texte": "Car moi, je connais les pensées que j’ai pour vous, — oracle de Yahweh, — pensées de paix, et non de malheur, afin de vous donner un avenir et de l’espérance.",
+  "texte": "Car moi, je connais les pensées que j’ai pour vous, — oracle du Seigneur, — pensées de paix, et non de malheur, afin de vous donner un avenir et de l’espérance.",
   "theme": "confiance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/J%C3%A9r%C3%A9mie"
  },
@@ -394,13 +395,13 @@ export const VERSETS = [
  },
  {
   "ref": "Lm 3, 22-23",
-  "texte": "C’est une grâce de Yahweh que nous ne soyons pas anéantis, car ses miséricordes ne sont pas épuisées ! Elles se renouvellent chaque matin ; grande est ta fidélité !",
+  "texte": "C’est une grâce du Seigneur que nous ne soyons pas anéantis, car ses miséricordes ne sont pas épuisées ! Elles se renouvellent chaque matin ; grande est ta fidélité !",
   "theme": "confiance",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Lamentations"
  },
  {
   "ref": "So 3, 17",
-  "texte": "Yahweh, ton Dieu, est au milieu de toi, un vaillant sauveur ! Il fera éclater sa joie à cause de toi ; il se taira dans son amour ; il tressaillera à cause de toi avec des cris de joie.",
+  "texte": "Le Seigneur, ton Dieu, est au milieu de toi, un vaillant sauveur ! Il fera éclater sa joie à cause de toi ; il se taira dans son amour ; il tressaillera à cause de toi avec des cris de joie.",
   "theme": "joie",
   "source": "https://fr.wikisource.org/wiki/Bible_Crampon_1923/Sophonie"
  },

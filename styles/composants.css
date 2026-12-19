@@ -257,11 +257,11 @@ button.carte:active { transform: translateY(1px); }
 .bulle-nuit .bulle-mot { color: var(--texte-doux); }
 .bulle-h1 { transform: rotate(-1.5deg); }
 .bulle-h2 { transform: rotate(1.5deg); animation-delay: -2s; }
+.bulle-h3 { transform: rotate(-1deg); animation-delay: -3.5s; }
 .bulle-g1 { transform: rotate(-2deg); animation-delay: -1s; }
 .bulle-g2 { transform: rotate(2deg); animation-delay: -3s; }
 .bulle-d1 { transform: rotate(2deg); animation-delay: -4s; }
-.bulle-b1 { transform: rotate(1.5deg); animation-delay: -5s; }
-.bulle-b2 { transform: rotate(-1.5deg); animation-delay: -2.5s; }
+.bulle-d2 { transform: rotate(-2deg); animation-delay: -5s; }
 .portrait-nom {
   position: absolute; left: 0; right: 0; top: -6px; z-index: 3;
   font-family: var(--police-titre); font-variation-settings: 'SOFT' 100; font-weight: 600; font-size: 30px;

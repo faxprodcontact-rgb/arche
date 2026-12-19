@@ -26,3 +26,7 @@ test('trois prières du soir, avec leur source', () => {
   assert.ok(PRIERES.some((p) => p.texte.includes('entrer en tentation')));
   assert.ok(PRIERES.includes(prierePourLeSoir(new Date(2026, 10, 29, 20))));
 });
+
+test('le nom divin est rendu par « le Seigneur », comme dans les Bibles catholiques', () => {
+  for (const v of VERSETS) assert.doesNotMatch(v.texte, /Yahweh|Jéhovah/, v.ref);
+});
